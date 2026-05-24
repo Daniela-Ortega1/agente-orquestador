@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SaludDev CO — Orquestador Agéntico</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.2/sql-wasm.js"></script>
+<style>
+:root{
+  --bg:#070a0f;--surface:#0d1117;--s2:#161b22;--s3:#1f2937;
+  --border:#21262d;--accent:#00c9a7;--accent2:#0ea5e9;--accent3:#8b5cf6;
+  --warn:#f59e0b;--err:#ef4444;--green:#22c55e;
+  --text:#e6edf3;--muted:#6e7681;--muted2:#8b949e;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;overflow:hidden;}
+.shell{display:grid;grid-template-columns:240px 1fr 420px;height:100vh;overflow:hidden;}
+
+/* SIDEBAR */
+.sidebar{background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;}
+.logo-wrap{padding:20px 16px 16px;border-bottom:1px solid var(--border);}
+.logo-tag{font-family:'Syne',sans-serif;font-size:9px;letter-spacing:3px;color:var(--accent);text-transform:uppercase;margin-bottom:6px;}
+.logo-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1.2;}
+.logo-sub{font-size:10px;color:var(--muted);margin-top:3px;}
+.model-tag{display:inline-block;margin-top:6px;background:rgba(14,165,233,.1);border:1px solid rgba(14,165,233,.2);color:var(--accent2);font-size:9px;padding:2px 7px;border-radius:3px;font-family:'JetBrains Mono',monospace;}
+
+.api-wrap{padding:14px 16px;border-bottom:1px solid var(--border);}
+.field-label{font-size:9px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:5px;font-family:'Syne',sans-serif;}
+.api-input{width:100%;background:var(--s2);border:1px solid var(--border);color:var(--text);padding:7px 10px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:10px;outline:none;transition:border-color .2s;}
+.api-input:focus{border-color:var(--accent);}
+.api-st{display:flex;align-items:center;gap:5px;margin-top:6px;font-size:10px;color:var(--muted);}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--muted);}
+.dot.ok{background:var(--green);box-shadow:0 0 5px var(--green);}
+
+/* tokens counter */
+.tokens-wrap{padding:10px 16px;border-bottom:1px solid var(--border);font-family:'JetBrains Mono',monospace;}
+.tok-row{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:3px;}
+.tok-val{color:var(--accent2);}
+.tok-bar{height:3px;background:var(--s3);border-radius:99px;overflow:hidden;margin-top:4px;}
+.tok-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px;transition:width .4s;}
+
+.agents-wrap{padding:14px 16px;flex:1;}
+.sec-title{font-size:9px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px;font-family:'Syne',sans-serif;}
+.ag-item{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:6px;margin-bottom:3px;font-size:11px;color:var(--muted2);transition:all .2s;border:1px solid transparent;}
+.ag-item .ai{font-size:13px;width:18px;text-align:center;}
+.ag-item .an{font-weight:500;flex:1;}
+.ag-item .as{width:5px;height:5px;border-radius:50%;background:var(--muted);}
+.ag-item.running{background:rgba(0,201,167,.08);border-color:rgba(0,201,167,.2);color:var(--accent);}
+.ag-item.running .as{background:var(--accent);box-shadow:0 0 6px var(--accent);animation:pulse 1s infinite;}
+.ag-item.done{color:var(--green);}
+.ag-item.done .as{background:var(--green);}
+.ag-item.error{color:var(--err);}
+.ag-item.error .as{background:var(--err);}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+
+.sidebar-foot{padding:12px 16px;border-top:1px solid var(--border);}
+.foot-badge{background:rgba(139,92,246,.12);border:1px solid rgba(139,92,246,.25);color:#a78bfa;font-size:9px;padding:5px 8px;border-radius:5px;text-align:center;font-family:'Syne',sans-serif;font-weight:700;letter-spacing:1px;}
+
+/* CENTRO */
+.center{display:flex;flex-direction:column;overflow:hidden;border-right:1px solid var(--border);}
+.center-head{padding:20px 24px 16px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.ch-tag{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);letter-spacing:2px;margin-bottom:6px;}
+.ch-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;}
+.ch-title span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.ch-model{font-size:10px;color:var(--muted);margin-top:4px;font-family:'JetBrains Mono',monospace;}
+
+.brief-wrap{padding:16px 24px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.brief-area{width:100%;background:var(--s2);border:1px solid var(--border);color:var(--text);padding:10px 12px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:12px;line-height:1.5;resize:none;height:70px;outline:none;transition:border-color .2s;}
+.brief-area:focus{border-color:var(--accent);}
+.brief-area::placeholder{color:var(--muted);}
+.actions{display:flex;align-items:center;gap:10px;margin-top:10px;}
+.btn-run{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#000;border:none;padding:9px 20px;border-radius:7px;font-family:'Syne',sans-serif;font-size:11px;font-weight:800;cursor:pointer;letter-spacing:.5px;transition:all .2s;display:flex;align-items:center;gap:6px;}
+.btn-run:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(0,201,167,.3);}
+.btn-run:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none;}
+.btn-clear{background:transparent;border:1px solid var(--border);color:var(--muted2);padding:9px 14px;border-radius:7px;font-size:11px;cursor:pointer;transition:all .2s;}
+.btn-clear:hover{border-color:var(--muted2);color:var(--text);}
+.prog-bar{flex:1;height:3px;background:var(--s3);border-radius:99px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px;transition:width .5s ease;width:0%;}
+.prog-txt{font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;white-space:nowrap;}
+
+.output-wrap{flex:1;overflow-y:auto;padding:16px 24px;}
+.output-wrap::-webkit-scrollbar{width:4px;}
+.output-wrap::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;color:var(--muted);padding:40px;}
+.empty-state .ei{font-size:36px;margin-bottom:12px;opacity:.3;}
+.empty-state p{font-size:12px;line-height:1.6;max-width:280px;}
+
+/* Agent cards */
+.ag-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:14px;overflow:hidden;animation:slideIn .3s ease;}
+@keyframes slideIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+.agc-head{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--border);cursor:pointer;}
+.agc-icon{font-size:16px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:6px;background:var(--s2);}
+.agc-meta{flex:1;}
+.agc-name{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;}
+.agc-role{font-size:10px;color:var(--muted);margin-top:1px;}
+.agc-tokens{font-size:9px;color:var(--accent2);font-family:'JetBrains Mono',monospace;margin-top:2px;}
+.agc-badge{font-family:'JetBrains Mono',monospace;font-size:9px;padding:2px 7px;border-radius:3px;}
+.b-run{background:rgba(0,201,167,.1);color:var(--accent);border:1px solid rgba(0,201,167,.2);}
+.b-done{background:rgba(34,197,94,.1);color:var(--green);border:1px solid rgba(34,197,94,.2);}
+.b-wait{background:var(--s3);color:var(--muted);border:1px solid var(--border);}
+.b-err{background:rgba(239,68,68,.1);color:var(--err);border:1px solid rgba(239,68,68,.2);}
+.agc-toggle{color:var(--muted);font-size:10px;transition:transform .2s;}
+.agc-toggle.open{transform:rotate(180deg);}
+.agc-body{display:none;padding:12px 14px;}
+.agc-body.open{display:block;}
+.deliverable{background:var(--s2);border:1px solid var(--border);border-radius:6px;padding:12px;font-family:'JetBrains Mono',monospace;font-size:10px;line-height:1.6;color:#c9d1d9;white-space:pre-wrap;word-break:break-word;max-height:260px;overflow-y:auto;}
+.deliverable::-webkit-scrollbar{width:3px;}
+.deliverable::-webkit-scrollbar-thumb{background:var(--border);}
+.agc-time{font-size:9px;color:var(--muted);margin-top:8px;font-family:'JetBrains Mono',monospace;}
+.typing::after{content:'▋';animation:blink .7s infinite;color:var(--accent);}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
+
+/* DERECHA */
+.right{display:flex;flex-direction:column;overflow:hidden;background:var(--surface);}
+.right-head{padding:14px 16px;border-bottom:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:space-between;}
+.rh-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:800;display:flex;align-items:center;gap:8px;}
+.rh-badge{font-size:9px;background:rgba(0,201,167,.1);color:var(--accent);border:1px solid rgba(0,201,167,.2);padding:2px 7px;border-radius:3px;font-family:'JetBrains Mono',monospace;}
+.db-status{font-size:9px;color:var(--muted);font-family:'JetBrains Mono',monospace;display:flex;align-items:center;gap:4px;}
+.right-nav{display:flex;border-bottom:1px solid var(--border);flex-shrink:0;overflow-x:auto;}
+.rnav-item{padding:8px 12px;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .2s;font-family:'Syne',sans-serif;}
+.rnav-item:hover{color:var(--text);}
+.rnav-item.active{color:var(--accent);border-bottom-color:var(--accent);}
+.right-content{flex:1;overflow-y:auto;padding:14px;}
+.right-content::-webkit-scrollbar{width:3px;}
+.right-content::-webkit-scrollbar-thumb{background:var(--border);}
+
+.sys-waiting{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--muted);text-align:center;padding:20px;}
+.sys-waiting .sw-icon{font-size:32px;margin-bottom:10px;opacity:.3;}
+.sys-waiting p{font-size:11px;line-height:1.6;}
+
+.sys-table{width:100%;border-collapse:collapse;font-size:11px;}
+.sys-table th{background:var(--s3);color:var(--muted);padding:7px 10px;text-align:left;font-size:9px;text-transform:uppercase;letter-spacing:1px;font-weight:600;}
+.sys-table td{padding:8px 10px;border-bottom:1px solid var(--border);color:var(--text);}
+.sys-table tr:hover td{background:rgba(255,255,255,.02);}
+.sys-table tr:last-child td{border-bottom:none;}
+
+.sys-form{background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:14px;}
+.sys-form h4{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;margin-bottom:10px;color:var(--accent);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;}
+.form-row.one{grid-template-columns:1fr;}
+.sys-input,.sys-select{width:100%;background:var(--s3);border:1px solid var(--border);color:var(--text);padding:6px 8px;border-radius:5px;font-size:11px;font-family:'DM Sans',sans-serif;outline:none;}
+.sys-input:focus,.sys-select:focus{border-color:var(--accent);}
+.sys-input::placeholder{color:var(--muted);}
+.btn-save{background:var(--accent);color:#000;border:none;padding:7px 16px;border-radius:5px;font-size:11px;font-weight:700;cursor:pointer;font-family:'Syne',sans-serif;transition:opacity .2s;}
+.btn-save:hover{opacity:.85;}
+.btn-del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:11px;padding:3px 6px;border-radius:4px;transition:all .15s;}
+.btn-del:hover{background:rgba(239,68,68,.1);color:var(--err);}
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
+.kpi-card{background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:12px;}
+.kpi-val{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--accent);}
+.kpi-label{font-size:10px;color:var(--muted);margin-top:2px;}
+.badge-sm{display:inline-block;padding:2px 6px;border-radius:3px;font-size:9px;font-weight:600;}
+.badge-green{background:rgba(34,197,94,.1);color:var(--green);}
+.badge-blue{background:rgba(14,165,233,.1);color:var(--accent2);}
+.badge-warn{background:rgba(245,158,11,.1);color:var(--warn);}
+
+.toast{position:fixed;bottom:16px;right:16px;background:var(--err);color:#fff;padding:10px 16px;border-radius:7px;font-size:11px;font-weight:600;z-index:9999;transform:translateY(60px);transition:transform .3s;box-shadow:0 6px 20px rgba(0,0,0,.4);}
+.toast.show{transform:none;}
+.toast.ok{background:var(--green);}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo-wrap">
+    <div class="logo-tag">AgentDev CO</div>
+    <div class="logo-title">SaludDev<br/>Orquestador</div>
+    <div class="logo-sub">Sistema IPS · OpenAI</div>
+    <div class="model-tag">gpt-4o-mini</div>
+  </div>
+  <div class="api-wrap">
+    <div class="field-label">API Key OpenAI</div>
+    <input class="api-input" type="password" id="apiKey" placeholder="sk-..."/>
+    <div class="api-st"><div class="dot" id="apiDot"></div><span id="apiTxt">Sin configurar</span></div>
+  </div>
+  <div class="tokens-wrap">
+    <div class="tok-row"><span>Tokens usados</span><span class="tok-val" id="tokUsed">0</span></div>
+    <div class="tok-row"><span>Costo estimado</span><span class="tok-val" id="tokCost">$0.0000</span></div>
+    <div class="tok-bar"><div class="tok-fill" id="tokFill" style="width:0%"></div></div>
+  </div>
+  <div class="agents-wrap">
+    <div class="sec-title">Agentes del sistema</div>
+    <div id="agentsList"></div>
+  </div>
+  <div class="sidebar-foot">
+    <div class="foot-badge">🏥 SALUDDEV CO v1.0</div>
+  </div>
+</aside>
+
+<!-- CENTRO -->
+<main class="center">
+  <div class="center-head">
+    <div class="ch-tag">// ORQUESTADOR AGÉNTICO PRINCIPAL</div>
+    <h1 class="ch-title">Tú diriges.<br/><span>Los agentes construyen.</span></h1>
+    <div class="ch-model">Modelo: gpt-4o-mini · Bajo consumo · Alta eficiencia</div>
+  </div>
+  <div class="brief-wrap">
+    <div class="field-label">Brief del proyecto (en lenguaje natural)</div>
+    <textarea class="brief-area" id="brief" placeholder="Ejemplo: Necesito un sistema para gestionar pacientes, médicos, citas y facturación para mi IPS privada en Manizales. Tenemos 5 médicos, 2 recepcionistas y un administrador..."></textarea>
+    <div class="actions">
+      <button class="btn-run" id="btnRun" onclick="ejecutar()">▶ Ejecutar agentes</button>
+      <button class="btn-clear" onclick="limpiar()">↺ Limpiar</button>
+      <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+      <span class="prog-txt" id="progTxt">0/9</span>
+    </div>
+  </div>
+  <div class="output-wrap" id="outputWrap">
+    <div class="empty-state">
+      <div class="ei">⚡</div>
+      <p>Ingresa tu API key de OpenAI, escribe el brief y presiona <strong>Ejecutar agentes</strong>. El orquestador activará los 9 agentes con <strong>gpt-4o-mini</strong> en secuencia.</p>
+    </div>
+  </div>
+</main>
+
+<!-- DERECHA -->
+<aside class="right">
+  <div class="right-head">
+    <div class="rh-title">🏥 Sistema IPS <span class="rh-badge" id="sysStatus">EN ESPERA</span></div>
+    <div class="db-status"><div class="dot" id="dbDot"></div><span id="dbTxt">BD no inicializada</span></div>
+  </div>
+  <div class="right-nav" id="rightNav" style="display:none">
+    <div class="rnav-item active" onclick="showTab('dashboard')">📊 Dashboard</div>
+    <div class="rnav-item" onclick="showTab('pacientes')">👤 Pacientes</div>
+    <div class="rnav-item" onclick="showTab('medicos')">👨‍⚕️ Médicos</div>
+    <div class="rnav-item" onclick="showTab('citas')">📅 Citas</div>
+    <div class="rnav-item" onclick="showTab('facturacion')">💰 Facturación</div>
+  </div>
+  <div class="right-content" id="rightContent">
+    <div class="sys-waiting">
+      <div class="sw-icon">🏥</div>
+      <p>El sistema IPS aparecerá aquí automáticamente cuando el agente de base de datos termine de construirlo.</p>
+    </div>
+  </div>
+</aside>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const MODEL = 'gpt-4o-mini';
+// gpt-4o-mini pricing: input $0.150/1M tokens, output $0.600/1M tokens
+const PRICE_IN  = 0.150 / 1_000_000;
+const PRICE_OUT = 0.600 / 1_000_000;
+
+let totalTokensIn = 0, totalTokensOut = 0;
+const MAX_TOKENS_DISPLAY = 50000;
+
+const AGENTS = [
+  { id:'analista', icon:'🔍', name:'Analista', role:'Documento de problema',
+    sys:'Eres un agente analista de software experto en el sector salud colombiano. Sé conciso y estructurado.',
+    prompt:(b)=>`Analiza este brief de una IPS privada y produce un documento con: 1) Problema de negocio central, 2) Usuarios y roles, 3) Procesos y dolores, 4) Alcance del sistema, 5) Restricciones.\n\nBRIEF:\n${b}` },
+  { id:'po', icon:'📋', name:'Product Owner', role:'Historias de usuario',
+    sys:'Eres un agente Product Owner experto en sistemas de salud. Sé conciso.',
+    prompt:(b,p)=>`Basándote en el análisis, genera 8 historias de usuario en formato Gherkin (Dado/Cuando/Entonces) para los módulos: pacientes, médicos, citas y facturación.\n\nANÁLISIS:\n${p.substring(0,800)}` },
+  { id:'arquitecto', icon:'🏗️', name:'Arquitecto', role:'Diseño técnico',
+    sys:'Eres un agente arquitecto de software senior. Sé conciso.',
+    prompt:(b,p)=>`Propón: 1) Stack tecnológico (HTML/JS/SQLite), 2) Módulos del sistema, 3) Flujo de datos entre módulos.\n\nHISTORIAS:\n${p.substring(0,600)}` },
+  { id:'database', icon:'🗄️', name:'Base de Datos', role:'Esquema SQL + datos semilla',
+    sys:'Eres un agente experto en bases de datos SQLite. Responde ÚNICAMENTE con código SQL puro, sin explicaciones, sin markdown, sin bloques de código.',
+    prompt:(b,p)=>`Genera el SQL completo para SQLite con estas tablas exactas y datos de ejemplo:
+
+CREATE TABLE pacientes (id INTEGER PRIMARY KEY AUTOINCREMENT, nombre TEXT, documento TEXT, tipo_doc TEXT, fecha_nac TEXT, telefono TEXT, correo TEXT, eps TEXT, created_at TEXT DEFAULT (datetime('now')));
+CREATE TABLE medicos (id INTEGER PRIMARY KEY AUTOINCREMENT, nombre TEXT, especialidad TEXT, registro TEXT, telefono TEXT, activo INTEGER DEFAULT 1);
+CREATE TABLE citas (id INTEGER PRIMARY KEY AUTOINCREMENT, paciente_id INTEGER, medico_id INTEGER, fecha TEXT, hora TEXT, motivo TEXT, estado TEXT DEFAULT 'programada', valor REAL DEFAULT 0, FOREIGN KEY(paciente_id) REFERENCES pacientes(id), FOREIGN KEY(medico_id) REFERENCES medicos(id));
+CREATE TABLE facturas (id INTEGER PRIMARY KEY AUTOINCREMENT, cita_id INTEGER, paciente_id INTEGER, valor REAL, estado TEXT DEFAULT 'pendiente', fecha TEXT DEFAULT (datetime('now')), FOREIGN KEY(cita_id) REFERENCES citas(id));
+
+Luego agrega INSERT INTO con datos realistas para una IPS en Manizales: 6 pacientes colombianos con EPS reales (Sura, Sanitas, Nueva EPS), 4 médicos con especialidades, 8 citas en mayo 2025, 5 facturas. SOLO SQL PURO.` },
+  { id:'backend', icon:'⚙️', name:'Backend', role:'Lógica de negocio',
+    sys:'Eres un agente desarrollador backend. Sé conciso.',
+    prompt:(b,p)=>`Documenta la lógica de negocio del sistema IPS: 1) Reglas de agendamiento, 2) Validaciones de pacientes, 3) Flujo de facturación, 4) Estados de citas, 5) Pseudocódigo de funciones principales.\n\nDISEÑO:\n${p.substring(0,600)}` },
+  { id:'frontend', icon:'🎨', name:'Frontend', role:'Especificación de interfaz',
+    sys:'Eres un agente diseñador frontend. Sé conciso.',
+    prompt:(b,p)=>`Describe la interfaz del sistema IPS: 1) Vistas y navegación, 2) Componentes por módulo, 3) Flujos de usuario, 4) KPIs del dashboard.\n\nLÓGICA:\n${p.substring(0,600)}` },
+  { id:'qa', icon:'🧪', name:'QA', role:'Casos de prueba',
+    sys:'Eres un agente QA experto en sistemas de salud. Sé conciso.',
+    prompt:(b,p)=>`Genera: 1) Plan de pruebas, 2) 10 casos de prueba funcionales, 3) Pruebas de integridad de datos, 4) Checklist de aceptación.\n\nSISTEMA:\n${p.substring(0,600)}` },
+  { id:'documentador', icon:'📄', name:'Documentador', role:'Manual técnico y de usuario',
+    sys:'Eres un agente documentador técnico. Sé conciso.',
+    prompt:(b,p)=>`Genera: 1) Manual de usuario del sistema IPS, 2) Glosario de términos, 3) Guía de uso de cada módulo.\n\nSISTEMA:\n${b}\n\nRESUMEN:\n${p.substring(0,400)}` },
+  { id:'auditor', icon:'🔎', name:'Auditor', role:'Informe final de calidad',
+    sys:'Eres un agente auditor de calidad de software. Sé conciso.',
+    prompt:(b,p)=>`Genera el informe final: 1) Resumen del proceso agéntico, 2) Evaluación de entregables (1-10), 3) Riesgos (Ley 1581 Colombia), 4) Veredicto final.\n\nPROCESO:\n${p.substring(0,600)}` },
+];
+
+let results={}, running=false, DB=null, sqlJs=null;
+let currentTab='dashboard';
+
+function renderSidebar(statuses={}){
+  document.getElementById('agentsList').innerHTML=AGENTS.map(a=>{
+    const st=statuses[a.id]||'wait';
+    return `<div class="ag-item ${st}" id="si-${a.id}">
+      <span class="ai">${a.icon}</span><span class="an">${a.name}</span><div class="as"></div>
+    </div>`;
+  }).join('');
+}
+renderSidebar();
+
+document.getElementById('apiKey').addEventListener('input',function(){
+  const v=this.value.trim();
+  const ok=v.startsWith('sk-') && v.length>20;
+  document.getElementById('apiDot').className='dot'+(ok?' ok':'');
+  document.getElementById('apiTxt').textContent=ok?'API key configurada':v?'Formato incorrecto':'Sin configurar';
+});
+
+function toast(msg,ok=false){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast show'+(ok?' ok':'');
+  setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+function updateTokens(inTok,outTok){
+  totalTokensIn+=inTok; totalTokensOut+=outTok;
+  const total=totalTokensIn+totalTokensOut;
+  const cost=(totalTokensIn*PRICE_IN)+(totalTokensOut*PRICE_OUT);
+  document.getElementById('tokUsed').textContent=total.toLocaleString('es-CO');
+  document.getElementById('tokCost').textContent='$'+cost.toFixed(4);
+  document.getElementById('tokFill').style.width=Math.min(100,(total/MAX_TOKENS_DISPLAY*100))+'%';
+}
+
+function setProgress(i,total){
+  document.getElementById('progFill').style.width=(i/total*100)+'%';
+  document.getElementById('progTxt').textContent=i+'/'+total;
+}
+
+function setSidebarSt(id,st){const e=document.getElementById('si-'+id);if(e)e.className='ag-item '+st;}
+
+function setBadge(id,st){
+  const b=document.getElementById('badge-'+id);
+  if(!b)return;
+  const map={running:['b-run','EJECUTANDO'],done:['b-done','COMPLETADO'],error:['b-err','ERROR'],wait:['b-wait','EN ESPERA']};
+  b.className='agc-badge '+map[st][0];b.textContent=map[st][1];
+}
+
+function toggleCard(id){
+  document.getElementById('body-'+id).classList.toggle('open');
+  document.getElementById('tog-'+id).classList.toggle('open');
+}
+
+function createCard(agent){
+  const d=document.createElement('div');
+  d.className='ag-card';d.id='card-'+agent.id;
+  d.innerHTML=`<div class="agc-head" onclick="toggleCard('${agent.id}')">
+    <div class="agc-icon">${agent.icon}</div>
+    <div class="agc-meta">
+      <div class="agc-name">${agent.name}</div>
+      <div class="agc-role">${agent.role}</div>
+      <div class="agc-tokens" id="tok-${agent.id}">tokens: —</div>
+    </div>
+    <span class="agc-badge b-wait" id="badge-${agent.id}">EN ESPERA</span>
+    <span class="agc-toggle open" id="tog-${agent.id}">▼</span>
+  </div>
+  <div class="agc-body open" id="body-${agent.id}">
+    <div class="deliverable typing" id="del-${agent.id}">Esperando turno...</div>
+    <div class="agc-time" id="time-${agent.id}"></div>
+  </div>`;
+  return d;
+}
+
+// OpenAI API — gpt-4o-mini (via proxy local /api/chat)
+async function callOpenAI(apiKey, systemPrompt, userPrompt){
+  const r=await fetch('/api/chat',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','X-Api-Key':apiKey},
+    body:JSON.stringify({
+      model: MODEL,
+      max_tokens: 1500,
+      temperature: 0.7,
+      messages:[
+        {role:'system', content: systemPrompt},
+        {role:'user',   content: userPrompt}
+      ]
+    })
+  });
+  if(!r.ok){
+    const e=await r.json().catch(()=>({}));
+    throw new Error(e.error?.message||`HTTP ${r.status} — Error API OpenAI`);
+  }
+  const d=await r.json();
+  const inTok=d.usage?.prompt_tokens||0;
+  const outTok=d.usage?.completion_tokens||0;
+  updateTokens(inTok,outTok);
+  return {text:d.choices?.[0]?.message?.content||'Sin respuesta', inTok, outTok};
+}
+
+// SQL.js
+async function initSqlJsLib(){
+  if(sqlJs)return sqlJs;
+  sqlJs=await initSqlJs({locateFile:f=>`https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.2/${f}`});
+  return sqlJs;
+}
+
+async function buildDatabase(sqlText){
+  try{
+    const SQL=await initSqlJsLib();
+    DB=new SQL.Database();
+    let clean=sqlText.replace(/```sql/gi,'').replace(/```/g,'').replace(/--[^\n]*/g,'').trim();
+    const stmts=clean.split(';').map(s=>s.trim()).filter(s=>s.length>10);
+    let ok=0,fail=0;
+    for(const stmt of stmts){
+      try{DB.run(stmt+';');ok++;}
+      catch(e){console.warn('SQL:',e.message,stmt.substring(0,60));fail++;}
+    }
+    document.getElementById('dbDot').className='dot ok';
+    document.getElementById('dbTxt').textContent=`SQLite activa · ${ok} sentencias`;
+    document.getElementById('sysStatus').textContent='ACTIVO';
+    document.getElementById('sysStatus').style.cssText='background:rgba(34,197,94,.1);color:var(--green);border-color:rgba(34,197,94,.2);';
+    document.getElementById('rightNav').style.display='flex';
+    showTab('dashboard');
+    return true;
+  }catch(e){toast('Error BD: '+e.message);return false;}
+}
+
+async function ejecutar(){
+  const apiKey=document.getElementById('apiKey').value.trim();
+  const brief=document.getElementById('brief').value.trim();
+  if(!apiKey){toast('⚠ Ingresa tu API key de OpenAI');return;}
+  if(!brief){toast('⚠ Escribe el brief del proyecto');return;}
+  if(running)return;
+  running=true;results={};totalTokensIn=0;totalTokensOut=0;
+  updateTokens(0,0);
+  document.getElementById('btnRun').disabled=true;
+  const out=document.getElementById('outputWrap');
+  out.innerHTML='';
+  AGENTS.forEach(a=>out.appendChild(createCard(a)));
+  setProgress(0,AGENTS.length);
+
+  for(let i=0;i<AGENTS.length;i++){
+    const ag=AGENTS[i];
+    const prev=i===0?'':(results[AGENTS[i-1].id]||'');
+    const t0=Date.now();
+    document.getElementById('card-'+ag.id).scrollIntoView({behavior:'smooth',block:'nearest'});
+    setBadge(ag.id,'running');setSidebarSt(ag.id,'running');
+    const del=document.getElementById('del-'+ag.id);
+    del.textContent='Generando...';del.classList.add('typing');
+
+    try{
+      const userPrompt=ag.prompt(brief,prev);
+      const {text,inTok,outTok}=await callOpenAI(apiKey,ag.sys,userPrompt);
+      results[ag.id]=text;
+      del.textContent=text;del.classList.remove('typing');
+      document.getElementById('tok-'+ag.id).textContent=`tokens: ${inTok} in · ${outTok} out`;
+      document.getElementById('time-'+ag.id).textContent=`⏱ ${((Date.now()-t0)/1000).toFixed(1)}s · gpt-4o-mini`;
+      setBadge(ag.id,'done');setSidebarSt(ag.id,'done');
+      if(ag.id==='database'){
+        toast('🗄️ Construyendo base de datos...',true);
+        await buildDatabase(text);
+      }
+    }catch(e){
+      const msg = e.message==='Failed to fetch'
+        ? 'Failed to fetch — Abre el archivo desde un servidor local (python -m http.server 8080), no con file://'
+        : e.message;
+      del.textContent='❌ '+msg;del.classList.remove('typing');
+      setBadge(ag.id,'error');setSidebarSt(ag.id,'error');
+      toast('Error en '+ag.name+': '+msg);
+    }
+    setProgress(i+1,AGENTS.length);
+  }
+  running=false;
+  document.getElementById('btnRun').disabled=false;
+  toast('✅ Proceso agéntico completado — Sistema IPS listo',true);
+}
+
+function limpiar(){
+  if(running)return;
+  results={};DB=null;totalTokensIn=0;totalTokensOut=0;
+  updateTokens(0,0);
+  document.getElementById('brief').value='';
+  document.getElementById('outputWrap').innerHTML=`<div class="empty-state"><div class="ei">⚡</div><p>Ingresa tu API key, escribe el brief y presiona <strong>Ejecutar agentes</strong>.</p></div>`;
+  setProgress(0,AGENTS.length);
+  document.getElementById('progTxt').textContent='0/9';
+  renderSidebar();
+  document.getElementById('rightNav').style.display='none';
+  document.getElementById('sysStatus').textContent='EN ESPERA';
+  document.getElementById('sysStatus').style.cssText='';
+  document.getElementById('dbDot').className='dot';
+  document.getElementById('dbTxt').textContent='BD no inicializada';
+  document.getElementById('rightContent').innerHTML=`<div class="sys-waiting"><div class="sw-icon">🏥</div><p>El sistema IPS aparecerá aquí cuando el agente de base de datos termine.</p></div>`;
+}
+
+function showTab(tab){
+  currentTab=tab;
+  document.querySelectorAll('.rnav-item').forEach(n=>n.classList.remove('active'));
+  const idx=['dashboard','pacientes','medicos','citas','facturacion'].indexOf(tab);
+  document.querySelectorAll('.rnav-item')[idx]?.classList.add('active');
+  if(!DB){document.getElementById('rightContent').innerHTML=`<div class="sys-waiting"><div class="sw-icon">🗄️</div><p>Base de datos no inicializada.</p></div>`;return;}
+  if(tab==='dashboard')renderDashboard();
+  else if(tab==='pacientes')renderPacientes();
+  else if(tab==='medicos')renderMedicos();
+  else if(tab==='citas')renderCitas();
+  else if(tab==='facturacion')renderFacturacion();
+}
+
+function dbQuery(sql,params=[]){
+  try{
+    const r=DB.exec(sql,params);
+    if(!r.length)return[];
+    return r[0].values.map(row=>{const o={};r[0].columns.forEach((c,i)=>o[c]=row[i]);return o;});
+  }catch(e){console.error(e);return[];}
+}
+function dbRun(sql,params=[]){try{DB.run(sql,params);return true;}catch(e){toast('Error BD: '+e.message);return false;}}
+function fmt(n){return new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(n||0);}
+
+function renderDashboard(){
+  const totalPac=dbQuery('SELECT COUNT(*) as n FROM pacientes')[0]?.n||0;
+  const totalMed=dbQuery('SELECT COUNT(*) as n FROM medicos WHERE activo=1')[0]?.n||0;
+  const citasProg=dbQuery("SELECT COUNT(*) as n FROM citas WHERE estado='programada'")[0]?.n||0;
+  const ingresos=dbQuery("SELECT COALESCE(SUM(valor),0) as n FROM facturas WHERE estado='pagada'")[0]?.n||0;
+  const ultCitas=dbQuery(`SELECT c.id,p.nombre as paciente,m.nombre as medico,c.fecha,c.hora,c.estado
+    FROM citas c JOIN pacientes p ON p.id=c.paciente_id JOIN medicos m ON m.id=c.medico_id ORDER BY c.id DESC LIMIT 5`);
+  document.getElementById('rightContent').innerHTML=`
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-val">${totalPac}</div><div class="kpi-label">👤 Pacientes</div></div>
+      <div class="kpi-card"><div class="kpi-val">${totalMed}</div><div class="kpi-label">👨‍⚕️ Médicos activos</div></div>
+      <div class="kpi-card"><div class="kpi-val">${citasProg}</div><div class="kpi-label">📅 Citas programadas</div></div>
+      <div class="kpi-card"><div class="kpi-val">${fmt(ingresos)}</div><div class="kpi-label">💰 Ingresos facturados</div></div>
+    </div>
+    <div style="font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px;">Últimas citas</div>
+    <table class="sys-table">
+      <thead><tr><th>Paciente</th><th>Médico</th><th>Fecha</th><th>Estado</th></tr></thead>
+      <tbody>${ultCitas.length?ultCitas.map(r=>`<tr>
+        <td>${r.paciente}</td><td>${r.medico}</td><td>${r.fecha||''} ${r.hora||''}</td>
+        <td><span class="badge-sm ${r.estado==='programada'?'badge-blue':r.estado==='completada'?'badge-green':'badge-warn'}">${r.estado}</span></td>
+      </tr>`).join(''):'<tr><td colspan="4" style="color:var(--muted);text-align:center;padding:16px">Sin citas</td></tr>'}</tbody>
+    </table>`;
+}
+
+function renderPacientes(){
+  const rows=dbQuery('SELECT * FROM pacientes ORDER BY id DESC');
+  document.getElementById('rightContent').innerHTML=`
+    <div class="sys-form">
+      <h4>+ Nuevo paciente</h4>
+      <div class="form-row"><input class="sys-input" id="p-nombre" placeholder="Nombre completo"/><input class="sys-input" id="p-doc" placeholder="Documento"/></div>
+      <div class="form-row">
+        <select class="sys-select" id="p-tdoc"><option>CC</option><option>TI</option><option>CE</option></select>
+        <input class="sys-input" id="p-tel" placeholder="Teléfono"/>
+      </div>
+      <div class="form-row one">
+        <select class="sys-select" id="p-eps"><option>Sura</option><option>Sanitas</option><option>Nueva EPS</option><option>Compensar</option><option>Famisanar</option><option>Particular</option></select>
+      </div>
+      <button class="btn-save" onclick="guardarPaciente()">Guardar paciente</button>
+    </div>
+    <table class="sys-table">
+      <thead><tr><th>ID</th><th>Nombre</th><th>Documento</th><th>EPS</th><th>Teléfono</th><th></th></tr></thead>
+      <tbody>${rows.length?rows.map(r=>`<tr>
+        <td><span class="badge-sm badge-blue">#${r.id}</span></td>
+        <td><strong>${r.nombre}</strong></td>
+        <td>${r.tipo_doc||'CC'} ${r.documento||''}</td>
+        <td>${r.eps||'—'}</td><td>${r.telefono||'—'}</td>
+        <td><button class="btn-del" onclick="eliminar('pacientes',${r.id},'renderPacientes')">🗑</button></td>
+      </tr>`).join(''):'<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:16px">Sin pacientes</td></tr>'}</tbody>
+    </table>`;
+}
+
+function guardarPaciente(){
+  const n=document.getElementById('p-nombre').value.trim();
+  if(!n){toast('El nombre es obligatorio');return;}
+  dbRun('INSERT INTO pacientes(nombre,documento,tipo_doc,telefono,eps) VALUES(?,?,?,?,?)',
+    [n,document.getElementById('p-doc').value,document.getElementById('p-tdoc').value,
+     document.getElementById('p-tel').value,document.getElementById('p-eps').value]);
+  toast('✅ Paciente registrado',true);renderPacientes();
+}
+
+function renderMedicos(){
+  const rows=dbQuery('SELECT * FROM medicos ORDER BY id DESC');
+  document.getElementById('rightContent').innerHTML=`
+    <div class="sys-form">
+      <h4>+ Nuevo médico</h4>
+      <div class="form-row"><input class="sys-input" id="m-nombre" placeholder="Nombre completo"/><input class="sys-input" id="m-esp" placeholder="Especialidad"/></div>
+      <div class="form-row"><input class="sys-input" id="m-reg" placeholder="Registro médico"/><input class="sys-input" id="m-tel" placeholder="Teléfono"/></div>
+      <button class="btn-save" onclick="guardarMedico()">Guardar médico</button>
+    </div>
+    <table class="sys-table">
+      <thead><tr><th>ID</th><th>Nombre</th><th>Especialidad</th><th>Registro</th><th>Estado</th><th></th></tr></thead>
+      <tbody>${rows.length?rows.map(r=>`<tr>
+        <td><span class="badge-sm badge-blue">#${r.id}</span></td>
+        <td><strong>${r.nombre}</strong></td><td>${r.especialidad||'—'}</td>
+        <td>${r.registro||'—'}</td>
+        <td><span class="badge-sm ${r.activo?'badge-green':'badge-warn'}">${r.activo?'Activo':'Inactivo'}</span></td>
+        <td><button class="btn-del" onclick="eliminar('medicos',${r.id},'renderMedicos')">🗑</button></td>
+      </tr>`).join(''):'<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:16px">Sin médicos</td></tr>'}</tbody>
+    </table>`;
+}
+
+function guardarMedico(){
+  const n=document.getElementById('m-nombre').value.trim();
+  if(!n){toast('El nombre es obligatorio');return;}
+  dbRun('INSERT INTO medicos(nombre,especialidad,registro,telefono) VALUES(?,?,?,?)',
+    [n,document.getElementById('m-esp').value,document.getElementById('m-reg').value,document.getElementById('m-tel').value]);
+  toast('✅ Médico registrado',true);renderMedicos();
+}
+
+function renderCitas(){
+  const pacs=dbQuery('SELECT id,nombre FROM pacientes ORDER BY nombre');
+  const meds=dbQuery('SELECT id,nombre,especialidad FROM medicos WHERE activo=1 ORDER BY nombre');
+  const rows=dbQuery(`SELECT c.id,p.nombre as paciente,m.nombre as medico,m.especialidad,c.fecha,c.hora,c.motivo,c.estado,c.valor
+    FROM citas c JOIN pacientes p ON p.id=c.paciente_id JOIN medicos m ON m.id=c.medico_id ORDER BY c.id DESC`);
+  document.getElementById('rightContent').innerHTML=`
+    <div class="sys-form">
+      <h4>+ Nueva cita</h4>
+      <div class="form-row">
+        <select class="sys-select" id="c-pac">${pacs.length?pacs.map(p=>`<option value="${p.id}">${p.nombre}</option>`).join(''):'<option>Sin pacientes</option>'}</select>
+        <select class="sys-select" id="c-med">${meds.length?meds.map(m=>`<option value="${m.id}">${m.nombre} — ${m.especialidad||''}</option>`).join(''):'<option>Sin médicos</option>'}</select>
+      </div>
+      <div class="form-row"><input class="sys-input" id="c-fecha" type="date"/><input class="sys-input" id="c-hora" type="time"/></div>
+      <div class="form-row"><input class="sys-input" id="c-motivo" placeholder="Motivo de consulta"/><input class="sys-input" id="c-valor" type="number" placeholder="Valor (COP)"/></div>
+      <button class="btn-save" onclick="guardarCita()">Agendar cita</button>
+    </div>
+    <table class="sys-table">
+      <thead><tr><th>ID</th><th>Paciente</th><th>Médico</th><th>Fecha</th><th>Estado</th><th>Valor</th></tr></thead>
+      <tbody>${rows.length?rows.map(r=>`<tr>
+        <td><span class="badge-sm badge-blue">#${r.id}</span></td>
+        <td>${r.paciente}</td>
+        <td>${r.medico}<br/><span style="color:var(--muted);font-size:9px">${r.especialidad||''}</span></td>
+        <td>${r.fecha||''} ${r.hora||''}</td>
+        <td><span class="badge-sm ${r.estado==='programada'?'badge-blue':r.estado==='completada'?'badge-green':'badge-warn'}">${r.estado}</span></td>
+        <td>${fmt(r.valor)}</td>
+      </tr>`).join(''):'<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:16px">Sin citas</td></tr>'}</tbody>
+    </table>`;
+}
+
+function guardarCita(){
+  const pac=document.getElementById('c-pac').value;
+  const med=document.getElementById('c-med').value;
+  const fecha=document.getElementById('c-fecha').value;
+  if(!pac||!med||!fecha){toast('Paciente, médico y fecha son obligatorios');return;}
+  dbRun('INSERT INTO citas(paciente_id,medico_id,fecha,hora,motivo,valor) VALUES(?,?,?,?,?,?)',
+    [pac,med,fecha,document.getElementById('c-hora').value,
+     document.getElementById('c-motivo').value,parseFloat(document.getElementById('c-valor').value)||0]);
+  toast('✅ Cita agendada',true);renderCitas();
+}
+
+function renderFacturacion(){
+  const rows=dbQuery(`SELECT f.id,p.nombre as paciente,f.valor,f.estado,f.fecha
+    FROM facturas f JOIN pacientes p ON p.id=f.paciente_id ORDER BY f.id DESC`);
+  const cobrado=dbQuery("SELECT COALESCE(SUM(valor),0) as t FROM facturas WHERE estado='pagada'")[0]?.t||0;
+  const pendiente=dbQuery("SELECT COALESCE(SUM(valor),0) as t FROM facturas WHERE estado='pendiente'")[0]?.t||0;
+  document.getElementById('rightContent').innerHTML=`
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-val" style="color:var(--green)">${fmt(cobrado)}</div><div class="kpi-label">💰 Total cobrado</div></div>
+      <div class="kpi-card"><div class="kpi-val" style="color:var(--warn)">${fmt(pendiente)}</div><div class="kpi-label">⏳ Pendiente</div></div>
+    </div>
+    <table class="sys-table">
+      <thead><tr><th>ID</th><th>Paciente</th><th>Valor</th><th>Estado</th><th>Fecha</th><th></th></tr></thead>
+      <tbody>${rows.length?rows.map(r=>`<tr>
+        <td><span class="badge-sm badge-blue">#${r.id}</span></td>
+        <td>${r.paciente}</td><td><strong>${fmt(r.valor)}</strong></td>
+        <td><span class="badge-sm ${r.estado==='pagada'?'badge-green':'badge-warn'}">${r.estado}</span></td>
+        <td style="font-size:10px;color:var(--muted)">${(r.fecha||'').substring(0,10)}</td>
+        <td>${r.estado==='pendiente'?`<button class="btn-save" style="font-size:9px;padding:3px 8px" onclick="pagarFactura(${r.id})">Cobrar</button>`:''}</td>
+      </tr>`).join(''):'<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:16px">Sin facturas</td></tr>'}</tbody>
+    </table>`;
+}
+
+function pagarFactura(id){
+  dbRun("UPDATE facturas SET estado='pagada' WHERE id=?",[id]);
+  toast('✅ Factura cobrada',true);renderFacturacion();
+}
+
+function eliminar(tabla,id,cb){
+  if(!confirm('¿Eliminar este registro?'))return;
+  dbRun(`DELETE FROM ${tabla} WHERE id=?`,[id]);
+  window[cb]();toast('Registro eliminado');
+}
+</script>
+</body>
+</html>
