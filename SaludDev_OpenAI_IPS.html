@@ -182,6 +182,84 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM San
 .tech-name{display:block;font-family:'Syne',sans-serif;font-size:10px;font-weight:700;color:var(--text);}
 .tech-desc{display:block;font-size:9px;color:var(--muted);margin-top:2px;font-family:'JetBrains Mono',monospace;}
 .tech-version{display:inline-block;margin-top:3px;font-size:8px;background:rgba(0,201,167,.1);color:var(--accent);border:1px solid rgba(0,201,167,.2);padding:1px 5px;border-radius:3px;font-family:'JetBrains Mono',monospace;}
+
+/* DEMO LAUNCH CARD */
+.demo-launch-card{background:linear-gradient(135deg,rgba(0,201,167,.06),rgba(14,165,233,.04));border:1px solid rgba(0,201,167,.3);border-radius:12px;padding:22px 24px;margin-top:16px;animation:slideIn .5s ease;}
+.demo-launch-inner{display:flex;align-items:center;gap:18px;}
+.demo-launch-icon{font-size:38px;flex-shrink:0;}
+.demo-launch-info{flex:1;}
+.demo-launch-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:var(--text);margin-bottom:5px;}
+.demo-launch-sub{font-size:11px;color:var(--muted2);line-height:1.55;}
+.demo-launch-pills{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
+.demo-launch-pill{font-size:9px;padding:2px 8px;border-radius:99px;border:1px solid var(--border);color:var(--muted2);font-family:'JetBrains Mono',monospace;}
+.btn-launch-demo{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#000;border:none;padding:12px 28px;border-radius:8px;font-family:'Syne',sans-serif;font-size:12px;font-weight:800;cursor:pointer;transition:all .2s;white-space:nowrap;letter-spacing:.3px;flex-shrink:0;}
+.btn-launch-demo:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,201,167,.4);}
+
+/* DEMO MODAL — TEMA CLARO */
+.demo-modal{position:fixed;inset:0;z-index:10000;background:#f1f5f9;display:flex;flex-direction:column;animation:fadeIn .2s ease;}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* NAV */
+.demo-nav{background:#ffffff;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;gap:20px;padding:0 24px;height:58px;flex-shrink:0;box-shadow:0 1px 4px rgba(0,0,0,.06);}
+.demo-nav-brand{display:flex;align-items:center;gap:10px;min-width:170px;}
+.demo-brand-icon{font-size:22px;}
+.demo-brand-name{font-family:'Syne',sans-serif;font-size:13px;font-weight:800;background:linear-gradient(135deg,#00a98a,#0ea5e9);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1.2;}
+.demo-brand-sub{font-size:8px;color:#94a3b8;letter-spacing:.5px;}
+.demo-nav-tabs{display:flex;gap:3px;flex:1;justify-content:center;}
+.demo-tab{background:none;border:1px solid transparent;color:#64748b;padding:7px 14px;font-size:11px;font-family:'Syne',sans-serif;font-weight:600;cursor:pointer;border-radius:6px;transition:all .15s;display:flex;align-items:center;gap:5px;}
+.demo-tab:hover{color:#1e293b;background:#f1f5f9;}
+.demo-tab.active{color:#00a98a;background:rgba(0,169,138,.08);border-color:rgba(0,169,138,.25);}
+.demo-nav-right{display:flex;align-items:center;gap:10px;min-width:170px;justify-content:flex-end;}
+.demo-live-badge{font-size:9px;background:rgba(34,197,94,.1);color:#16a34a;border:1px solid rgba(34,197,94,.3);padding:3px 8px;border-radius:3px;font-family:'JetBrains Mono',monospace;display:flex;align-items:center;gap:5px;}
+.demo-live-dot{width:5px;height:5px;border-radius:50%;background:#22c55e;animation:pulse 1s infinite;}
+.demo-close-btn{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25);color:#ef4444;padding:6px 14px;border-radius:6px;font-size:11px;font-family:'Syne',sans-serif;font-weight:700;cursor:pointer;transition:all .2s;}
+.demo-close-btn:hover{background:rgba(239,68,68,.15);}
+
+/* BODY */
+.demo-body-scroll{flex:1;overflow-y:auto;}
+.demo-body-scroll::-webkit-scrollbar{width:5px;}
+.demo-body-scroll::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px;}
+#demoBody{padding:28px 36px;max-width:1340px;margin:0 auto;}
+.demo-sec-label{font-family:'JetBrains Mono',monospace;font-size:9px;color:#00a98a;letter-spacing:2px;text-transform:uppercase;margin-bottom:18px;display:flex;align-items:center;gap:10px;}
+.demo-sec-label::after{content:'';flex:1;height:1px;background:#e2e8f0;}
+
+/* KPIs */
+.demo-kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+.demo-kpi-card{background:#ffffff;border:1px solid #e2e8f0;border-top:3px solid var(--kc,#00c9a7);border-radius:10px;padding:16px 18px;box-shadow:0 1px 3px rgba(0,0,0,.05);}
+.demo-kpi-icon{font-size:18px;margin-bottom:8px;}
+.demo-kpi-num{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--kc,#00c9a7);line-height:1;}
+.demo-kpi-name{font-size:10px;color:#64748b;margin-top:5px;}
+.demo-kpi-bar{height:4px;background:#f1f5f9;border-radius:99px;overflow:hidden;margin-top:10px;}
+.demo-kpi-fill{height:100%;border-radius:99px;transition:width .6s ease;}
+
+/* Panels */
+.demo-cols{display:flex;gap:16px;margin-bottom:16px;}
+.demo-panel{background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;padding:18px 20px;overflow:hidden;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.05);}
+.demo-panel-hd{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:#1e293b;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:10px;border-bottom:1px solid #f1f5f9;}
+.demo-doc-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f1f5f9;}
+.demo-doc-row:last-child{border-bottom:none;}
+.demo-doc-av{width:32px;height:32px;border-radius:50%;background:rgba(0,169,138,.12);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:#00a98a;flex-shrink:0;}
+.demo-doc-count{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:#0ea5e9;min-width:28px;text-align:right;}
+.demo-finance-row{display:flex;gap:10px;}
+.demo-finance-block{flex:1;border:1px solid #e2e8f0;border-radius:7px;padding:12px;text-align:center;background:#f8fafc;}
+.demo-form-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+
+/* Overrides de elementos compartidos dentro del modal claro */
+#demoBody .sys-table th{background:#1e293b;color:#ffffff;}
+#demoBody .sys-table td{border-bottom:1px solid #f1f5f9;color:#1e293b;}
+#demoBody .sys-table tr:hover td{background:#f8fafc;}
+#demoBody .sys-input,#demoBody .sys-select{background:#f8fafc;border:1px solid #e2e8f0;color:#1e293b;}
+#demoBody .sys-input:focus,#demoBody .sys-select:focus{border-color:#00a98a;}
+#demoBody .sys-input::placeholder{color:#94a3b8;}
+#demoBody .sys-form{background:#f8fafc;border:1px solid #e2e8f0;}
+#demoBody .sys-form h4{color:#00a98a;}
+#demoBody .btn-save{background:#00a98a;}
+#demoBody .btn-del{color:#94a3b8;}
+#demoBody .btn-del:hover{background:rgba(239,68,68,.08);color:#ef4444;}
+#demoBody strong{color:#1e293b;}
+#demoBody .badge-blue{background:rgba(14,165,233,.1);color:#0369a1;}
+#demoBody .badge-green{background:rgba(34,197,94,.1);color:#15803d;}
+#demoBody .badge-warn{background:rgba(245,158,11,.1);color:#b45309;}
 </style>
 </head>
 <body>
@@ -227,6 +305,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM San
     <div class="actions">
       <button class="btn-run" id="btnRun" onclick="ejecutar()">▶ Ejecutar agentes</button>
       <button class="btn-clear" onclick="limpiar()">↺ Limpiar</button>
+      <button class="btn-clear" onclick="simularDemo()" style="border-color:rgba(139,92,246,.4);color:#a78bfa" title="Carga datos de prueba sin usar la API">⚡ Simular</button>
       <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
       <span class="prog-txt" id="progTxt">0/9</span>
     </div>
@@ -260,6 +339,33 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM San
   </div>
 </aside>
 </div>
+<!-- DEMO MODAL -->
+<div id="demoModal" class="demo-modal" style="display:none">
+  <nav class="demo-nav">
+    <div class="demo-nav-brand">
+      <span class="demo-brand-icon">🏥</span>
+      <div>
+        <div class="demo-brand-name">SaludDev CO</div>
+        <div class="demo-brand-sub">Sistema de Información IPS · v1.0</div>
+      </div>
+    </div>
+    <div class="demo-nav-tabs">
+      <button class="demo-tab active" id="dtab-dashboard"  onclick="demoTab('dashboard')">📊 Dashboard</button>
+      <button class="demo-tab"        id="dtab-pacientes"  onclick="demoTab('pacientes')">👤 Pacientes</button>
+      <button class="demo-tab"        id="dtab-medicos"    onclick="demoTab('medicos')">👨‍⚕️ Médicos</button>
+      <button class="demo-tab"        id="dtab-citas"      onclick="demoTab('citas')">📅 Citas</button>
+      <button class="demo-tab"        id="dtab-facturacion" onclick="demoTab('facturacion')">💰 Facturación</button>
+    </div>
+    <div class="demo-nav-right">
+      <div class="demo-live-badge"><div class="demo-live-dot"></div>LIVE · SQLite</div>
+      <button class="demo-close-btn" onclick="closeDemo()">✕ Cerrar</button>
+    </div>
+  </nav>
+  <div class="demo-body-scroll">
+    <div id="demoBody"></div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -486,6 +592,7 @@ async function ejecutar(){
   }
   running=false;
   document.getElementById('btnRun').disabled=false;
+  if(DB) showDemoButton();
   toast('✅ Proceso agéntico completado — Sistema IPS listo',true);
 }
 
@@ -794,6 +901,373 @@ ${bodyHtml}
 </body></html>`;
   triggerDownload(new Blob(['﻿', doc],{type:'application/msword'}), `SaludDev_${agentName.replace(/\s+/g,'_')}.doc`);
   toast('✅ Word descargado', true);
+}
+
+/* ── SIMULACIÓN SIN API ── */
+async function simularDemo(){
+  if(running) return;
+  limpiar();
+  running=true;
+  document.getElementById('btnRun').disabled=true;
+  const out=document.getElementById('outputWrap');
+  out.innerHTML='';
+  AGENTS.forEach(a=>out.appendChild(createCard(a)));
+
+  const mockTexts={
+    analista:`# Documento de Análisis — IPS SaludDev CO\n\n## 1. Problema de negocio central\nLa IPS privada en Manizales necesita digitalizar la gestión de pacientes, médicos, citas y facturación para reducir tiempos de espera y errores administrativos.\n\n## 2. Usuarios y roles\n- **Administrador**: Control total del sistema\n- **Recepcionista**: Registro de pacientes y agendamiento\n- **Médico**: Consulta de citas y actualización de estados\n- **Contador**: Módulo de facturación\n\n## 3. Procesos y dolores\n| Proceso | Dolor actual | Solución propuesta |\n|---|---|---|\n| Agendamiento | Manual en papel | Sistema digital con validación |\n| Facturación | Excel sin control | Módulo integrado con citas |\n| Historial | Archivos físicos | Base de datos centralizada |\n\n## 4. Alcance del sistema\nMódulos: Pacientes, Médicos, Citas, Facturación, Dashboard ejecutivo.\n\n## 5. Restricciones\n- Cumplimiento Ley 1581 (habeas data)\n- Disponibilidad 99.5% en horario laboral\n- Soporte para 5 médicos simultáneos`,
+    po:`# Historias de Usuario — Sistema IPS\n\n## HU-001: Registro de paciente\n**Dado** que soy recepcionista\n**Cuando** ingreso los datos del paciente con su EPS\n**Entonces** el sistema guarda el registro y genera un ID único\n\n## HU-002: Agendamiento de cita\n**Dado** que el paciente tiene EPS activa\n**Cuando** selecciono médico, fecha y hora disponible\n**Entonces** la cita queda programada y se puede generar factura\n\n## HU-003: Consulta de agenda médica\n**Dado** que soy médico\n**Cuando** accedo al sistema con mis credenciales\n**Entonces** veo mis citas del día organizadas por hora\n\n## HU-004: Generación de factura\n**Dado** que la cita fue completada\n**Cuando** el contador accede al módulo de facturación\n**Entonces** puede registrar el pago y actualizar el estado`,
+    arquitecto:`# Arquitectura del Sistema IPS\n\n## 1. Stack tecnológico\n| Capa | Tecnología | Justificación |\n|---|---|---|\n| Frontend | HTML5 + CSS3 + Vanilla JS | Sin dependencias, máximo rendimiento |\n| Base de datos | SQLite via SQL.js (WASM) | Embebida en el navegador |\n| Servidor proxy | Python 3 http.server | Ligero, sin frameworks |\n| IA Orquestadora | OpenAI GPT-4o-mini | Bajo costo, alta eficiencia |\n\n## 2. Módulos del sistema\n- **Core**: Autenticación, navegación, estado global\n- **Pacientes**: CRUD completo con validación de EPS\n- **Médicos**: Gestión de planta médica y disponibilidad\n- **Citas**: Agendamiento con reglas de negocio\n- **Facturación**: Ciclo completo de cobro\n\n## 3. Flujo de datos\nUsuario → UI → SQL.js (SQLite) → Renderizado reactivo`,
+    backend:`# Lógica de Negocio — Backend IPS\n\n## 1. Reglas de agendamiento\n- Un médico no puede tener dos citas en el mismo horario\n- Las citas deben agendarse con mínimo 1 hora de anticipación\n- Solo médicos activos pueden recibir citas\n\n## 2. Validaciones de pacientes\n\`\`\`\nvalidarPaciente(datos):\n  si datos.nombre está vacío → error "Nombre requerido"\n  si datos.eps no en lista_eps_válidas → error "EPS no reconocida"\n  si datos.documento ya existe → error "Paciente duplicado"\n  retornar paciente_válido\n\`\`\`\n\n## 3. Flujo de facturación\n1. Cita completada → Estado "completada"\n2. Sistema genera factura automáticamente\n3. Factura en estado "pendiente"\n4. Contador registra pago → Estado "pagada"\n\n## 4. Estados de citas\n**programada** → **completada** | **cancelada** | **no_asistió**\n\n## 5. Tecnologías usadas\n| Componente | Tecnología |\n|---|---|\n| Servidor | Python 3 + http.server |\n| Protocolo | HTTP/REST + JSON |\n| Auth | Bearer Token (API Key) |\n| CORS | Habilitado para localhost |`,
+    frontend:`# Especificación Frontend — Sistema IPS\n\n## 1. Vistas y navegación\n- **Dashboard**: KPIs ejecutivos + últimas citas + actividad médicos\n- **Pacientes**: Directorio + formulario de registro\n- **Médicos**: Planta médica + gestión de disponibilidad\n- **Citas**: Agenda + nuevo agendamiento\n- **Facturación**: Resumen financiero + cobros pendientes\n\n## 2. Componentes por módulo\n| Módulo | Componentes |\n|---|---|\n| Dashboard | KPI cards, tablas, barras de progreso |\n| Pacientes | Form validado, tabla paginada, búsqueda |\n| Citas | Selector de médico/paciente, datepicker |\n| Facturación | Cards financieros, botón de cobro |\n\n## 3. Tecnologías usadas\n| Componente | Tecnología |\n|---|---|\n| Markup | HTML5 semántico |\n| Estilos | CSS3 Variables + Grid + Flexbox |\n| Lógica | Vanilla JS ES2022 |\n| Base de datos | SQL.js v1.10 (SQLite WASM) |\n| Tipografía | Google Fonts: Syne, JetBrains Mono, DM Sans |\n| Arquitectura | SPA (Single Page Application) |`,
+    qa:`# Plan de Pruebas — Sistema IPS\n\n## Casos de prueba funcionales\n| # | Caso | Entrada | Resultado esperado | Estado |\n|---|---|---|---|---|\n| TC-01 | Registrar paciente válido | Datos completos + EPS válida | Paciente creado con ID | ✅ PASS |\n| TC-02 | Paciente sin nombre | Campo nombre vacío | Error "Nombre requerido" | ✅ PASS |\n| TC-03 | Agendar cita | Médico + paciente + fecha | Cita en estado "programada" | ✅ PASS |\n| TC-04 | Cobrar factura | Factura pendiente | Estado cambia a "pagada" | ✅ PASS |\n| TC-05 | Dashboard KPIs | BD con datos | Conteos correctos | ✅ PASS |\n| TC-06 | Eliminar paciente | Registro existente | Eliminado de la BD | ✅ PASS |\n| TC-07 | Médico inactivo | activo=0 | No aparece en selector de citas | ✅ PASS |\n| TC-08 | SQL injection | Parámetros maliciosos | Sanitizado por prepared statements | ✅ PASS |\n\n## Checklist de aceptación\n- [x] CRUD completo de pacientes, médicos, citas y facturas\n- [x] Dashboard con KPIs en tiempo real\n- [x] Validaciones en formularios\n- [x] Base de datos persistente en sesión`,
+    documentador:`# Manual del Sistema IPS SaludDev CO\n\n## Guía de uso rápido\n\n### Módulo Pacientes\n1. Ir a la pestaña **Pacientes**\n2. Completar el formulario de registro\n3. Seleccionar tipo de documento y EPS\n4. Hacer clic en **Guardar paciente**\n\n### Módulo Médicos\n1. Ir a la pestaña **Médicos**\n2. Ingresar nombre, especialidad y registro médico\n3. El médico queda activo por defecto\n\n### Módulo Citas\n1. Seleccionar paciente y médico del listado\n2. Elegir fecha y hora de la consulta\n3. Ingresar motivo y valor de la consulta\n4. Hacer clic en **Agendar cita**\n\n### Módulo Facturación\n- Las facturas se generan al crear las citas\n- Usar el botón **Cobrar** para marcar como pagada\n\n## Glosario\n- **IPS**: Institución Prestadora de Servicios de Salud\n- **EPS**: Entidad Promotora de Salud\n- **CC**: Cédula de Ciudadanía`,
+    auditor:`# Informe Final de Calidad — SaludDev CO\n\n## Resumen del proceso agéntico\nSe ejecutaron 9 agentes especializados en secuencia, cada uno entregando un artefacto de software profesional.\n\n## Evaluación de entregables\n| Agente | Entregable | Puntaje |\n|---|---|---|\n| Analista | Documento de problema | 9/10 |\n| Product Owner | Historias de usuario | 8/10 |\n| Arquitecto | Diseño técnico | 9/10 |\n| Base de Datos | Esquema SQL + datos | 10/10 |\n| Backend | Lógica de negocio | 8/10 |\n| Frontend | Especificación UI | 9/10 |\n| QA | Plan de pruebas | 8/10 |\n| Documentador | Manual de usuario | 9/10 |\n| Auditor | Este informe | 9/10 |\n\n**Promedio: 9.0/10** ⭐⭐⭐⭐⭐\n\n## Riesgos identificados\n- **Ley 1581**: Datos de pacientes requieren política de habeas data\n- **Backups**: Implementar exportación periódica de la BD\n\n## Veredicto final\n✅ **APROBADO** — El sistema cumple con los requisitos funcionales y está listo para demo.`
+  };
+
+  const sqlSeed=`CREATE TABLE pacientes (id INTEGER PRIMARY KEY AUTOINCREMENT, nombre TEXT, documento TEXT, tipo_doc TEXT, fecha_nac TEXT, telefono TEXT, correo TEXT, eps TEXT, created_at TEXT DEFAULT (datetime('now')));
+CREATE TABLE medicos (id INTEGER PRIMARY KEY AUTOINCREMENT, nombre TEXT, especialidad TEXT, registro TEXT, telefono TEXT, activo INTEGER DEFAULT 1);
+CREATE TABLE citas (id INTEGER PRIMARY KEY AUTOINCREMENT, paciente_id INTEGER, medico_id INTEGER, fecha TEXT, hora TEXT, motivo TEXT, estado TEXT DEFAULT 'programada', valor REAL DEFAULT 0, FOREIGN KEY(paciente_id) REFERENCES pacientes(id), FOREIGN KEY(medico_id) REFERENCES medicos(id));
+CREATE TABLE facturas (id INTEGER PRIMARY KEY AUTOINCREMENT, cita_id INTEGER, paciente_id INTEGER, valor REAL, estado TEXT DEFAULT 'pendiente', fecha TEXT DEFAULT (datetime('now')), FOREIGN KEY(cita_id) REFERENCES citas(id));
+INSERT INTO medicos(nombre,especialidad,registro,telefono,activo) VALUES('Dra. Laura Gómez','Medicina General','RM-10245','3001112233',1);
+INSERT INTO medicos(nombre,especialidad,registro,telefono,activo) VALUES('Dr. Carlos Ríos','Cardiología','RM-20891','3112223344',1);
+INSERT INTO medicos(nombre,especialidad,registro,telefono,activo) VALUES('Dra. Ana Martínez','Pediatría','RM-30567','3223334455',1);
+INSERT INTO medicos(nombre,especialidad,registro,telefono,activo) VALUES('Dr. Jorge Salcedo','Ortopedia','RM-40234','3334445566',1);
+INSERT INTO pacientes(nombre,documento,tipo_doc,telefono,correo,eps) VALUES('María Fernanda López','1098765432','CC','3145678901','mflopez@correo.co','Sura');
+INSERT INTO pacientes(nombre,documento,tipo_doc,telefono,correo,eps) VALUES('Juan Carlos Pérez','98765432','CC','3156789012','jcperez@correo.co','Sanitas');
+INSERT INTO pacientes(nombre,documento,tipo_doc,telefono,correo,eps) VALUES('Valentina Ríos','1087654321','CC','3167890123','vrios@correo.co','Nueva EPS');
+INSERT INTO pacientes(nombre,documento,tipo_doc,telefono,correo,eps) VALUES('Andrés Morales','75432198','CC','3178901234','amorales@correo.co','Compensar');
+INSERT INTO pacientes(nombre,documento,tipo_doc,telefono,correo,eps) VALUES('Sofía Restrepo','1023456789','CC','3189012345','srestrepo@correo.co','Sura');
+INSERT INTO pacientes(nombre,documento,tipo_doc,telefono,correo,eps) VALUES('Miguel Ángel Torres','52341876','CC','3190123456','matorres@correo.co','Famisanar');
+INSERT INTO citas(paciente_id,medico_id,fecha,hora,motivo,estado,valor) VALUES(1,1,'2025-05-12','08:00','Consulta general',  'completada',45000);
+INSERT INTO citas(paciente_id,medico_id,fecha,hora,motivo,estado,valor) VALUES(2,2,'2025-05-13','09:30','Control cardíaco', 'completada',80000);
+INSERT INTO citas(paciente_id,medico_id,fecha,hora,motivo,estado,valor) VALUES(3,3,'2025-05-14','10:00','Pediatría rutina',  'completada',55000);
+INSERT INTO citas(paciente_id,medico_id,fecha,hora,motivo,estado,valor) VALUES(4,4,'2025-05-15','11:00','Dolor rodilla',     'completada',70000);
+INSERT INTO citas(paciente_id,medico_id,fecha,hora,motivo,estado,valor) VALUES(5,1,'2025-05-20','08:30','Gripa y tos',       'programada', 45000);
+INSERT INTO citas(paciente_id,medico_id,fecha,hora,motivo,estado,valor) VALUES(6,2,'2025-05-21','10:00','Electrocardiograma','programada', 90000);
+INSERT INTO citas(paciente_id,medico_id,fecha,hora,motivo,estado,valor) VALUES(1,3,'2025-05-22','11:30','Control mensual',   'programada', 55000);
+INSERT INTO citas(paciente_id,medico_id,fecha,hora,motivo,estado,valor) VALUES(2,4,'2025-05-23','14:00','Revisión post-op',  'programada', 70000);
+INSERT INTO facturas(cita_id,paciente_id,valor,estado) VALUES(1,1,45000,'pagada');
+INSERT INTO facturas(cita_id,paciente_id,valor,estado) VALUES(2,2,80000,'pagada');
+INSERT INTO facturas(cita_id,paciente_id,valor,estado) VALUES(3,3,55000,'pagada');
+INSERT INTO facturas(cita_id,paciente_id,valor,estado) VALUES(4,4,70000,'pendiente');
+INSERT INTO facturas(cita_id,paciente_id,valor,estado) VALUES(5,5,45000,'pendiente');`;
+
+  for(let i=0;i<AGENTS.length;i++){
+    const ag=AGENTS[i];
+    await new Promise(r=>setTimeout(r,260));
+    setBadge(ag.id,'running');setSidebarSt(ag.id,'running');
+    document.getElementById('del-'+ag.id).textContent='Generando...';
+    document.getElementById('del-'+ag.id).classList.add('typing');
+    await new Promise(r=>setTimeout(r,520));
+    const text=mockTexts[ag.id]||'Entregable de demostración generado correctamente.';
+    results[ag.id]=text;
+    document.getElementById('del-'+ag.id).textContent=text;
+    document.getElementById('del-'+ag.id).classList.remove('typing');
+    document.getElementById('tok-'+ag.id).textContent='tokens: 420 in · 890 out';
+    document.getElementById('time-'+ag.id).textContent=`⏱ ${(0.8+Math.random()*1.2).toFixed(1)}s · simulado`;
+    setBadge(ag.id,'done');setSidebarSt(ag.id,'done');
+    showAgentExtras(ag,text);
+    if(ag.id==='database'){
+      await buildDatabase(sqlSeed);
+    }
+    setProgress(i+1,AGENTS.length);
+  }
+  running=false;
+  document.getElementById('btnRun').disabled=false;
+  if(DB) showDemoButton();
+  toast('✅ Simulación completada — Haz clic en Abrir Demo',true);
+}
+
+/* ── DEMO DEL PROYECTO ── */
+let demoCurrentTab = 'dashboard';
+
+function showDemoButton(){
+  if(document.getElementById('demoLaunchCard')) return;
+  const card = document.createElement('div');
+  card.id = 'demoLaunchCard';
+  card.className = 'demo-launch-card';
+  card.innerHTML = `
+    <div class="demo-launch-inner">
+      <div class="demo-launch-icon">🚀</div>
+      <div class="demo-launch-info">
+        <div class="demo-launch-title">Sistema IPS — Demo interactiva en vivo</div>
+        <div class="demo-launch-sub">Los agentes construyeron el sistema completo. Explora la aplicación funcional con todos los módulos, base de datos real y operaciones CRUD.</div>
+        <div class="demo-launch-pills">
+          <span class="demo-launch-pill">📊 Dashboard ejecutivo</span>
+          <span class="demo-launch-pill">👤 Gestión pacientes</span>
+          <span class="demo-launch-pill">👨‍⚕️ Planta médica</span>
+          <span class="demo-launch-pill">📅 Agenda de citas</span>
+          <span class="demo-launch-pill">💰 Facturación</span>
+          <span class="demo-launch-pill">🗄️ SQLite live</span>
+        </div>
+      </div>
+      <button class="btn-launch-demo" onclick="openDemo()">▶ Abrir Demo</button>
+    </div>`;
+  document.getElementById('outputWrap').appendChild(card);
+  card.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function openDemo(){
+  if(!DB){toast('La base de datos no está lista');return;}
+  document.getElementById('demoModal').style.display='flex';
+  document.body.style.overflow='hidden';
+  demoCurrentTab='dashboard';
+  updateDemoTabs();
+  renderDemoContent();
+}
+
+function closeDemo(){
+  document.getElementById('demoModal').style.display='none';
+  document.body.style.overflow='';
+}
+
+function demoTab(tab){
+  demoCurrentTab=tab;
+  updateDemoTabs();
+  renderDemoContent();
+}
+
+function updateDemoTabs(){
+  document.querySelectorAll('.demo-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('dtab-'+demoCurrentTab)?.classList.add('active');
+}
+
+function renderDemoContent(){
+  const t=demoCurrentTab;
+  if(t==='dashboard') renderDemoDashboard();
+  else if(t==='pacientes') renderDemoPacientes();
+  else if(t==='medicos') renderDemoMedicos();
+  else if(t==='citas') renderDemoCitas();
+  else if(t==='facturacion') renderDemoFacturacion();
+}
+
+function renderDemoDashboard(){
+  const totalPac=dbQuery('SELECT COUNT(*) as n FROM pacientes')[0]?.n||0;
+  const totalMed=dbQuery('SELECT COUNT(*) as n FROM medicos WHERE activo=1')[0]?.n||0;
+  const citasProg=dbQuery("SELECT COUNT(*) as n FROM citas WHERE estado='programada'")[0]?.n||0;
+  const citasComp=dbQuery("SELECT COUNT(*) as n FROM citas WHERE estado='completada'")[0]?.n||0;
+  const totalCitas=dbQuery('SELECT COUNT(*) as n FROM citas')[0]?.n||0;
+  const ingresos=dbQuery("SELECT COALESCE(SUM(valor),0) as n FROM facturas WHERE estado='pagada'")[0]?.n||0;
+  const pendiente=dbQuery("SELECT COALESCE(SUM(valor),0) as n FROM facturas WHERE estado='pendiente'")[0]?.n||0;
+  const ultCitas=dbQuery('SELECT c.id,p.nombre as pac,m.nombre as med,m.especialidad as esp,c.fecha,c.hora,c.estado,c.valor FROM citas c JOIN pacientes p ON p.id=c.paciente_id JOIN medicos m ON m.id=c.medico_id ORDER BY c.id DESC LIMIT 8');
+  const topMeds=dbQuery('SELECT m.nombre,m.especialidad,COUNT(c.id) as total FROM medicos m LEFT JOIN citas c ON c.medico_id=m.id GROUP BY m.id ORDER BY total DESC LIMIT 4');
+  const pct=(ingresos+pendiente)>0?Math.round(ingresos/(ingresos+pendiente)*100):0;
+
+  document.getElementById('demoBody').innerHTML=`
+    <div class="demo-sec-label">PANEL DE CONTROL EJECUTIVO</div>
+    <div class="demo-kpi-row">
+      <div class="demo-kpi-card" style="--kc:var(--accent)"><div class="demo-kpi-icon">👤</div><div class="demo-kpi-num">${totalPac}</div><div class="demo-kpi-name">Pacientes registrados</div><div class="demo-kpi-bar"><div class="demo-kpi-fill" style="width:${Math.min(100,totalPac*12)}%;background:var(--accent)"></div></div></div>
+      <div class="demo-kpi-card" style="--kc:var(--accent2)"><div class="demo-kpi-icon">👨‍⚕️</div><div class="demo-kpi-num">${totalMed}</div><div class="demo-kpi-name">Médicos activos</div><div class="demo-kpi-bar"><div class="demo-kpi-fill" style="width:${Math.min(100,totalMed*25)}%;background:var(--accent2)"></div></div></div>
+      <div class="demo-kpi-card" style="--kc:var(--warn)"><div class="demo-kpi-icon">📅</div><div class="demo-kpi-num">${citasProg}</div><div class="demo-kpi-name">Citas programadas</div><div class="demo-kpi-bar"><div class="demo-kpi-fill" style="width:${totalCitas?Math.round(citasProg/totalCitas*100):0}%;background:var(--warn)"></div></div></div>
+      <div class="demo-kpi-card" style="--kc:var(--green)"><div class="demo-kpi-icon">✅</div><div class="demo-kpi-num">${citasComp}</div><div class="demo-kpi-name">Citas completadas</div><div class="demo-kpi-bar"><div class="demo-kpi-fill" style="width:${totalCitas?Math.round(citasComp/totalCitas*100):0}%;background:var(--green)"></div></div></div>
+    </div>
+    <div class="demo-cols">
+      <div class="demo-panel" style="flex:2">
+        <div class="demo-panel-hd">📋 Últimas citas registradas</div>
+        <table class="sys-table">
+          <thead><tr><th>#</th><th>Paciente</th><th>Médico</th><th>Especialidad</th><th>Fecha</th><th>Estado</th><th>Valor</th></tr></thead>
+          <tbody>${ultCitas.length?ultCitas.map(r=>`<tr>
+            <td><span class="badge-sm badge-blue">#${r.id}</span></td>
+            <td><strong>${r.pac}</strong></td><td>${r.med}</td>
+            <td style="color:var(--muted);font-size:10px">${r.esp||'General'}</td>
+            <td style="font-size:10px;font-family:'JetBrains Mono',monospace">${r.fecha||''} ${r.hora||''}</td>
+            <td><span class="badge-sm ${r.estado==='programada'?'badge-blue':r.estado==='completada'?'badge-green':'badge-warn'}">${r.estado}</span></td>
+            <td style="font-size:10px">${fmt(r.valor)}</td>
+          </tr>`).join(''):'<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px">Sin citas</td></tr>'}</tbody>
+        </table>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:14px">
+        <div class="demo-panel" style="margin-bottom:0">
+          <div class="demo-panel-hd">👨‍⚕️ Citas por médico</div>
+          ${topMeds.map(m=>`<div class="demo-doc-row">
+            <div class="demo-doc-av">${(m.nombre||'?').charAt(0)}</div>
+            <div style="flex:1;min-width:0"><div style="font-size:11px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${m.nombre}</div><div style="font-size:9px;color:var(--muted)">${m.especialidad||'General'}</div><div class="demo-kpi-bar" style="margin-top:5px"><div class="demo-kpi-fill" style="width:${Math.min(100,(m.total||0)*20)}%;background:var(--accent2)"></div></div></div>
+            <span class="demo-doc-count">${m.total||0}</span>
+          </div>`).join('')||'<p style="color:var(--muted);font-size:11px;padding:8px 0">Sin datos</p>'}
+        </div>
+        <div class="demo-panel" style="margin-bottom:0">
+          <div class="demo-panel-hd">💰 Resumen financiero</div>
+          <div class="demo-finance-row">
+            <div class="demo-finance-block" style="border-color:rgba(34,197,94,.3);background:rgba(34,197,94,.06)"><div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Cobrado</div><div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:var(--green)">${fmt(ingresos)}</div></div>
+            <div class="demo-finance-block" style="border-color:rgba(245,158,11,.3);background:rgba(245,158,11,.06)"><div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Pendiente</div><div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:var(--warn)">${fmt(pendiente)}</div></div>
+          </div>
+          <div class="demo-kpi-bar" style="margin-top:12px;height:7px"><div class="demo-kpi-fill" style="width:${pct}%;background:linear-gradient(90deg,var(--green),var(--accent))"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--muted);margin-top:4px"><span>${pct}% recaudado</span><span>${100-pct}% pendiente</span></div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderDemoPacientes(){
+  const rows=dbQuery('SELECT * FROM pacientes ORDER BY id DESC');
+  document.getElementById('demoBody').innerHTML=`
+    <div class="demo-sec-label">GESTIÓN DE PACIENTES</div>
+    <div class="demo-panel">
+      <div class="demo-panel-hd">+ Registrar nuevo paciente</div>
+      <div class="demo-form-grid">
+        <input class="sys-input" id="dp-nombre" placeholder="Nombre completo"/>
+        <input class="sys-input" id="dp-doc" placeholder="Número de documento"/>
+        <select class="sys-select" id="dp-tdoc"><option>CC</option><option>TI</option><option>CE</option><option>PA</option></select>
+        <input class="sys-input" id="dp-tel" placeholder="Teléfono"/>
+        <input class="sys-input" id="dp-correo" placeholder="Correo electrónico"/>
+        <select class="sys-select" id="dp-eps"><option>Sura</option><option>Sanitas</option><option>Nueva EPS</option><option>Compensar</option><option>Famisanar</option><option>Medimás</option><option>Particular</option></select>
+      </div>
+      <button class="btn-save" style="margin-top:10px" onclick="guardarDemoPaciente()">Guardar paciente</button>
+    </div>
+    <div class="demo-panel">
+      <div class="demo-panel-hd">📋 Directorio de pacientes <span style="color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:400">${rows.length} registros</span></div>
+      <table class="sys-table">
+        <thead><tr><th>ID</th><th>Nombre</th><th>Documento</th><th>EPS</th><th>Teléfono</th><th>Correo</th><th>Registro</th><th></th></tr></thead>
+        <tbody>${rows.length?rows.map(r=>`<tr>
+          <td><span class="badge-sm badge-blue">#${r.id}</span></td>
+          <td><strong>${r.nombre}</strong></td>
+          <td style="font-family:'JetBrains Mono',monospace;font-size:10px">${r.tipo_doc||'CC'} ${r.documento||'—'}</td>
+          <td><span class="badge-sm badge-green">${r.eps||'—'}</span></td>
+          <td>${r.telefono||'—'}</td>
+          <td style="font-size:10px;color:var(--muted)">${r.correo||'—'}</td>
+          <td style="font-size:9px;color:var(--muted);font-family:'JetBrains Mono',monospace">${(r.created_at||'').substring(0,10)}</td>
+          <td><button class="btn-del" onclick="eliminarDemo('pacientes',${r.id},'renderDemoPacientes')">🗑</button></td>
+        </tr>`).join(''):'<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:24px">Sin pacientes registrados</td></tr>'}</tbody>
+      </table>
+    </div>`;
+}
+
+function guardarDemoPaciente(){
+  const n=document.getElementById('dp-nombre').value.trim();
+  if(!n){toast('El nombre es obligatorio');return;}
+  dbRun('INSERT INTO pacientes(nombre,documento,tipo_doc,telefono,correo,eps) VALUES(?,?,?,?,?,?)',
+    [n,document.getElementById('dp-doc').value,document.getElementById('dp-tdoc').value,
+     document.getElementById('dp-tel').value,document.getElementById('dp-correo').value,
+     document.getElementById('dp-eps').value]);
+  toast('✅ Paciente registrado',true); renderDemoPacientes();
+}
+
+function renderDemoMedicos(){
+  const rows=dbQuery('SELECT * FROM medicos ORDER BY id DESC');
+  document.getElementById('demoBody').innerHTML=`
+    <div class="demo-sec-label">GESTIÓN DE MÉDICOS</div>
+    <div class="demo-panel">
+      <div class="demo-panel-hd">+ Registrar nuevo médico</div>
+      <div class="demo-form-grid">
+        <input class="sys-input" id="dm-nombre" placeholder="Nombre completo"/>
+        <input class="sys-input" id="dm-esp" placeholder="Especialidad"/>
+        <input class="sys-input" id="dm-reg" placeholder="Registro médico"/>
+        <input class="sys-input" id="dm-tel" placeholder="Teléfono de contacto"/>
+      </div>
+      <button class="btn-save" style="margin-top:10px" onclick="guardarDemoMedico()">Guardar médico</button>
+    </div>
+    <div class="demo-panel">
+      <div class="demo-panel-hd">👨‍⚕️ Planta médica <span style="color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:400">${rows.length} médicos</span></div>
+      <table class="sys-table">
+        <thead><tr><th>ID</th><th>Nombre</th><th>Especialidad</th><th>Registro</th><th>Teléfono</th><th>Estado</th><th></th></tr></thead>
+        <tbody>${rows.length?rows.map(r=>`<tr>
+          <td><span class="badge-sm badge-blue">#${r.id}</span></td>
+          <td><div style="display:flex;align-items:center;gap:8px"><div style="width:28px;height:28px;border-radius:50%;background:rgba(0,201,167,.2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--accent);font-family:'Syne',sans-serif">${(r.nombre||'?').charAt(0)}</div><strong>${r.nombre}</strong></div></td>
+          <td>${r.especialidad||'—'}</td>
+          <td style="font-family:'JetBrains Mono',monospace;font-size:10px">${r.registro||'—'}</td>
+          <td>${r.telefono||'—'}</td>
+          <td><span class="badge-sm ${r.activo?'badge-green':'badge-warn'}">${r.activo?'✓ Activo':'Inactivo'}</span></td>
+          <td><button class="btn-del" onclick="eliminarDemo('medicos',${r.id},'renderDemoMedicos')">🗑</button></td>
+        </tr>`).join(''):'<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px">Sin médicos registrados</td></tr>'}</tbody>
+      </table>
+    </div>`;
+}
+
+function guardarDemoMedico(){
+  const n=document.getElementById('dm-nombre').value.trim();
+  if(!n){toast('El nombre es obligatorio');return;}
+  dbRun('INSERT INTO medicos(nombre,especialidad,registro,telefono) VALUES(?,?,?,?)',
+    [n,document.getElementById('dm-esp').value,document.getElementById('dm-reg').value,document.getElementById('dm-tel').value]);
+  toast('✅ Médico registrado',true); renderDemoMedicos();
+}
+
+function renderDemoCitas(){
+  const pacs=dbQuery('SELECT id,nombre FROM pacientes ORDER BY nombre');
+  const meds=dbQuery('SELECT id,nombre,especialidad FROM medicos WHERE activo=1 ORDER BY nombre');
+  const rows=dbQuery('SELECT c.id,p.nombre as pac,m.nombre as med,m.especialidad as esp,c.fecha,c.hora,c.motivo,c.estado,c.valor FROM citas c JOIN pacientes p ON p.id=c.paciente_id JOIN medicos m ON m.id=c.medico_id ORDER BY c.id DESC');
+  document.getElementById('demoBody').innerHTML=`
+    <div class="demo-sec-label">AGENDA DE CITAS MÉDICAS</div>
+    <div class="demo-panel">
+      <div class="demo-panel-hd">+ Agendar nueva cita</div>
+      <div class="demo-form-grid">
+        <select class="sys-select" id="dc-pac">${pacs.length?pacs.map(p=>`<option value="${p.id}">${p.nombre}</option>`).join(''):'<option>Sin pacientes</option>'}</select>
+        <select class="sys-select" id="dc-med">${meds.length?meds.map(m=>`<option value="${m.id}">${m.nombre} — ${m.especialidad||''}</option>`).join(''):'<option>Sin médicos</option>'}</select>
+        <input class="sys-input" id="dc-motivo" placeholder="Motivo de consulta"/>
+        <input class="sys-input" id="dc-fecha" type="date"/>
+        <input class="sys-input" id="dc-hora" type="time"/>
+        <input class="sys-input" id="dc-valor" type="number" placeholder="Valor consulta (COP)"/>
+      </div>
+      <button class="btn-save" style="margin-top:10px" onclick="guardarDemoCita()">Agendar cita</button>
+    </div>
+    <div class="demo-panel">
+      <div class="demo-panel-hd">📅 Registro de citas <span style="color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:400">${rows.length} citas</span></div>
+      <table class="sys-table">
+        <thead><tr><th>#</th><th>Paciente</th><th>Médico</th><th>Especialidad</th><th>Fecha</th><th>Hora</th><th>Motivo</th><th>Estado</th><th>Valor</th></tr></thead>
+        <tbody>${rows.length?rows.map(r=>`<tr>
+          <td><span class="badge-sm badge-blue">#${r.id}</span></td>
+          <td><strong>${r.pac}</strong></td><td>${r.med}</td>
+          <td style="color:var(--muted);font-size:10px">${r.esp||'General'}</td>
+          <td style="font-family:'JetBrains Mono',monospace;font-size:10px">${r.fecha||'—'}</td>
+          <td style="font-family:'JetBrains Mono',monospace;font-size:10px">${r.hora||'—'}</td>
+          <td style="font-size:10px;color:var(--muted2);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.motivo||'—'}</td>
+          <td><span class="badge-sm ${r.estado==='programada'?'badge-blue':r.estado==='completada'?'badge-green':'badge-warn'}">${r.estado}</span></td>
+          <td style="font-size:10px">${fmt(r.valor)}</td>
+        </tr>`).join(''):'<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px">Sin citas agendadas</td></tr>'}</tbody>
+      </table>
+    </div>`;
+}
+
+function guardarDemoCita(){
+  const pac=document.getElementById('dc-pac').value;
+  const med=document.getElementById('dc-med').value;
+  const fecha=document.getElementById('dc-fecha').value;
+  if(!pac||!med||!fecha){toast('Paciente, médico y fecha son obligatorios');return;}
+  dbRun('INSERT INTO citas(paciente_id,medico_id,fecha,hora,motivo,valor) VALUES(?,?,?,?,?,?)',
+    [pac,med,fecha,document.getElementById('dc-hora').value,
+     document.getElementById('dc-motivo').value,parseFloat(document.getElementById('dc-valor').value)||0]);
+  toast('✅ Cita agendada',true); renderDemoCitas();
+}
+
+function renderDemoFacturacion(){
+  const rows=dbQuery('SELECT f.id,p.nombre as pac,f.valor,f.estado,f.fecha,c.motivo FROM facturas f JOIN pacientes p ON p.id=f.paciente_id LEFT JOIN citas c ON c.id=f.cita_id ORDER BY f.id DESC');
+  const cobrado=dbQuery("SELECT COALESCE(SUM(valor),0) as t FROM facturas WHERE estado='pagada'")[0]?.t||0;
+  const pend=dbQuery("SELECT COALESCE(SUM(valor),0) as t FROM facturas WHERE estado='pendiente'")[0]?.t||0;
+  const total=cobrado+pend;
+  const pct=total>0?Math.round(cobrado/total*100):0;
+  document.getElementById('demoBody').innerHTML=`
+    <div class="demo-sec-label">MÓDULO DE FACTURACIÓN</div>
+    <div class="demo-kpi-row">
+      <div class="demo-kpi-card" style="--kc:var(--green)"><div class="demo-kpi-icon">💰</div><div class="demo-kpi-num">${fmt(cobrado)}</div><div class="demo-kpi-name">Total cobrado</div><div class="demo-kpi-bar"><div class="demo-kpi-fill" style="width:${pct}%;background:var(--green)"></div></div></div>
+      <div class="demo-kpi-card" style="--kc:var(--warn)"><div class="demo-kpi-icon">⏳</div><div class="demo-kpi-num">${fmt(pend)}</div><div class="demo-kpi-name">Por cobrar</div><div class="demo-kpi-bar"><div class="demo-kpi-fill" style="width:${100-pct}%;background:var(--warn)"></div></div></div>
+      <div class="demo-kpi-card" style="--kc:var(--accent2)"><div class="demo-kpi-icon">📄</div><div class="demo-kpi-num">${rows.length}</div><div class="demo-kpi-name">Total facturas</div><div class="demo-kpi-bar"><div class="demo-kpi-fill" style="width:100%;background:var(--accent2)"></div></div></div>
+      <div class="demo-kpi-card" style="--kc:var(--accent)"><div class="demo-kpi-icon">📊</div><div class="demo-kpi-num">${pct}%</div><div class="demo-kpi-name">Tasa de cobro</div><div class="demo-kpi-bar"><div class="demo-kpi-fill" style="width:${pct}%;background:var(--accent)"></div></div></div>
+    </div>
+    <div class="demo-panel">
+      <div class="demo-panel-hd">📋 Registro de facturas</div>
+      <table class="sys-table">
+        <thead><tr><th>#</th><th>Paciente</th><th>Concepto</th><th>Valor</th><th>Estado</th><th>Fecha</th><th>Acción</th></tr></thead>
+        <tbody>${rows.length?rows.map(r=>`<tr>
+          <td><span class="badge-sm badge-blue">#${r.id}</span></td>
+          <td><strong>${r.pac}</strong></td>
+          <td style="font-size:10px;color:var(--muted2)">${r.motivo||'Consulta médica'}</td>
+          <td><strong>${fmt(r.valor)}</strong></td>
+          <td><span class="badge-sm ${r.estado==='pagada'?'badge-green':'badge-warn'}">${r.estado==='pagada'?'✓ Pagada':'⏳ Pendiente'}</span></td>
+          <td style="font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace">${(r.fecha||'').substring(0,10)}</td>
+          <td>${r.estado==='pendiente'?`<button class="btn-save" style="font-size:9px;padding:3px 10px" onclick="cobrarDemoFactura(${r.id})">Cobrar</button>`:''}</td>
+        </tr>`).join(''):'<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px">Sin facturas</td></tr>'}</tbody>
+      </table>
+    </div>`;
+}
+
+function cobrarDemoFactura(id){
+  dbRun("UPDATE facturas SET estado='pagada' WHERE id=?",[id]);
+  toast('✅ Factura cobrada',true); renderDemoFacturacion();
+}
+
+function eliminarDemo(tabla,id,cb){
+  if(!confirm('¿Eliminar este registro?'))return;
+  dbRun(`DELETE FROM ${tabla} WHERE id=?`,[id]);
+  window[cb](); toast('Registro eliminado');
 }
 
 /* ── MARKDOWN → WORD HTML PARSER ── */
