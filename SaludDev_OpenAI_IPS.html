@@ -6,6 +6,7 @@
 <title>SaludDev CO — Orquestador Agéntico</title>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.2/sql-wasm.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root{
   --bg:#070a0f;--surface:#0d1117;--s2:#161b22;--s3:#1f2937;
@@ -159,6 +160,28 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM San
 .toast{position:fixed;bottom:16px;right:16px;background:var(--err);color:#fff;padding:10px 16px;border-radius:7px;font-size:11px;font-weight:600;z-index:9999;transform:translateY(60px);transition:transform .3s;box-shadow:0 6px 20px rgba(0,0,0,.4);}
 .toast.show{transform:none;}
 .toast.ok{background:var(--green);}
+
+/* DOWNLOAD BUTTONS */
+.download-bar{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--border);}
+.btn-dl{display:inline-flex;align-items:center;gap:5px;padding:6px 13px;border-radius:5px;font-size:10px;font-weight:700;font-family:'Syne',sans-serif;cursor:pointer;border:none;transition:all .2s;letter-spacing:.3px;}
+.btn-dl-word{background:rgba(0,120,212,.12);color:#4da6ff;border:1px solid rgba(0,120,212,.28);}
+.btn-dl-word:hover{background:rgba(0,120,212,.22);transform:translateY(-1px);box-shadow:0 3px 10px rgba(0,120,212,.2);}
+.btn-dl-sql{background:rgba(245,158,11,.1);color:var(--warn);border:1px solid rgba(245,158,11,.25);}
+.btn-dl-sql:hover{background:rgba(245,158,11,.2);transform:translateY(-1px);box-shadow:0 3px 10px rgba(245,158,11,.15);}
+.btn-dl-excel{background:rgba(34,197,94,.1);color:var(--green);border:1px solid rgba(34,197,94,.25);}
+.btn-dl-excel:hover{background:rgba(34,197,94,.2);transform:translateY(-1px);box-shadow:0 3px 10px rgba(34,197,94,.15);}
+
+/* TECH STACK */
+.tech-stack-wrap{margin-top:12px;padding:12px;background:rgba(0,201,167,.04);border:1px solid rgba(0,201,167,.12);border-radius:7px;}
+.tech-stack-title{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--accent);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.tech-stack-title::before{content:'';display:inline-block;width:3px;height:3px;background:var(--accent);border-radius:50%;}
+.tech-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.tech-item{background:var(--s3);border:1px solid var(--border);border-radius:6px;padding:8px;transition:border-color .2s;}
+.tech-item:hover{border-color:rgba(0,201,167,.3);}
+.tech-icon{font-size:15px;display:block;margin-bottom:4px;}
+.tech-name{display:block;font-family:'Syne',sans-serif;font-size:10px;font-weight:700;color:var(--text);}
+.tech-desc{display:block;font-size:9px;color:var(--muted);margin-top:2px;font-family:'JetBrains Mono',monospace;}
+.tech-version{display:inline-block;margin-top:3px;font-size:8px;background:rgba(0,201,167,.1);color:var(--accent);border:1px solid rgba(0,201,167,.2);padding:1px 5px;border-radius:3px;font-family:'JetBrains Mono',monospace;}
 </style>
 </head>
 <body>
@@ -355,6 +378,8 @@ function createCard(agent){
   <div class="agc-body open" id="body-${agent.id}">
     <div class="deliverable typing" id="del-${agent.id}">Esperando turno...</div>
     <div class="agc-time" id="time-${agent.id}"></div>
+    <div id="tech-${agent.id}"></div>
+    <div class="download-bar" id="dl-${agent.id}" style="display:none"></div>
   </div>`;
   return d;
 }
@@ -448,6 +473,7 @@ async function ejecutar(){
         toast('🗄️ Construyendo base de datos...',true);
         await buildDatabase(text);
       }
+      showAgentExtras(ag, text);
     }catch(e){
       const msg = e.message==='Failed to fetch'
         ? 'Failed to fetch — Abre el archivo desde un servidor local (python -m http.server 8080), no con file://'
@@ -663,6 +689,268 @@ function eliminar(tabla,id,cb){
   if(!confirm('¿Eliminar este registro?'))return;
   dbRun(`DELETE FROM ${tabla} WHERE id=?`,[id]);
   window[cb]();toast('Registro eliminado');
+}
+
+/* ── EXTRAS: DESCARGAS + TECH STACK ── */
+function showAgentExtras(ag, content){
+  const techEl = document.getElementById('tech-'+ag.id);
+  if(ag.id==='backend')  techEl.innerHTML = buildTechStack('BACKEND', backendTechs());
+  if(ag.id==='frontend') techEl.innerHTML = buildTechStack('FRONTEND', frontendTechs());
+
+  const dlBar = document.getElementById('dl-'+ag.id);
+  dlBar.style.display = 'flex';
+  let btns = `<button class="btn-dl btn-dl-word" onclick="downloadWord('${ag.id}','${ag.name}','${ag.role}')">📄 Descargar Word</button>`;
+  if(ag.id==='database'){
+    btns += `<button class="btn-dl btn-dl-sql" onclick="downloadSQL()">🗃️ Descargar SQL</button>`;
+    btns += `<button class="btn-dl btn-dl-excel" onclick="downloadExcel()">📊 Descargar Excel</button>`;
+  }
+  dlBar.innerHTML = btns;
+}
+
+function downloadWord(agentId, agentName, agentRole){
+  const content = results[agentId]||'';
+  const date = new Date().toLocaleDateString('es-CO',{year:'numeric',month:'long',day:'numeric'});
+  const bodyHtml = mdToWordHtml(content);
+  const doc = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+<head><meta charset='UTF-8'>
+<style>
+  @page { margin: 2.5cm 3cm; }
+  body { font-family: Calibri, sans-serif; font-size: 11pt; color: #1f2937; line-height: 1.65; }
+
+  /* COVER HEADER */
+  .cover { background: #0a3328; padding: 28pt 32pt 24pt; margin-bottom: 0; border-bottom: 4pt solid #00c9a7; }
+  .cover-tag { font-size: 8pt; letter-spacing: 3pt; text-transform: uppercase; color: #00c9a7; margin-bottom: 6pt; font-family: Calibri, sans-serif; }
+  .cover-title { font-size: 26pt; font-weight: bold; color: #ffffff; margin: 0 0 4pt 0; line-height: 1.2; }
+  .cover-role { font-size: 12pt; color: #a7d9ce; margin: 0; }
+
+  /* META BAR */
+  .meta-bar { background: #f0faf7; border-left: 4pt solid #00c9a7; border: 1pt solid #c8e8df; padding: 9pt 14pt; margin: 20pt 0 24pt; font-size: 9pt; color: #374151; }
+  .meta-bar table { border: none; margin: 0; width: 100%; }
+  .meta-bar td { border: none; padding: 1pt 14pt 1pt 0; background: transparent; font-size: 9pt; color: #374151; }
+  .meta-bar strong { color: #0a3328; }
+
+  /* HEADINGS */
+  h1 { font-family: 'Calibri Light', Calibri, sans-serif; font-size: 18pt; color: #0a3328; border-bottom: 2pt solid #00c9a7; padding-bottom: 4pt; margin: 22pt 0 8pt; }
+  h2 { font-family: 'Calibri Light', Calibri, sans-serif; font-size: 14pt; color: #0e6d58; margin: 18pt 0 6pt; border-left: 3pt solid #00c9a7; padding-left: 8pt; }
+  h3 { font-size: 12pt; color: #166954; margin: 14pt 0 4pt; font-weight: bold; }
+  h4 { font-size: 11pt; color: #1f6b56; font-style: italic; margin: 10pt 0 3pt; }
+
+  /* BODY */
+  p { margin: 5pt 0 8pt; line-height: 1.65; }
+  strong { color: #0a3328; }
+  em { color: #374151; }
+  code { font-family: 'Courier New', monospace; font-size: 9.5pt; background: #ecfdf5; color: #065f46; padding: 1pt 4pt; border: 0.5pt solid #a7f3d0; }
+
+  /* LISTS */
+  ul { margin: 6pt 0 10pt 22pt; padding: 0; }
+  ol { margin: 6pt 0 10pt 22pt; padding: 0; }
+  li { margin-bottom: 4pt; line-height: 1.6; }
+
+  /* CODE BLOCKS */
+  pre { font-family: 'Courier New', monospace; font-size: 9pt; background: #f8fafc; border: 1pt solid #cbd5e1; border-left: 4pt solid #00c9a7; padding: 10pt 14pt; white-space: pre-wrap; line-height: 1.55; color: #1e293b; margin: 10pt 0; }
+
+  /* TABLES */
+  table.data { border-collapse: collapse; width: 100%; margin: 12pt 0; font-size: 10pt; }
+  table.data th { background: #0a3328; color: #ffffff; padding: 7pt 10pt; text-align: left; font-size: 9.5pt; font-weight: bold; border: 1pt solid #065f46; }
+  table.data td { padding: 6pt 10pt; border: 0.75pt solid #d1d9e0; vertical-align: top; color: #1f2937; }
+  table.data tr.alt td { background: #f0faf7; }
+  table.data tr:last-child td { border-bottom: 1.5pt solid #0a3328; }
+
+  /* DIVIDER */
+  hr { border: none; border-top: 1pt solid #d1d9e0; margin: 18pt 0; }
+
+  /* SECTION LABEL */
+  .sec-label { font-size: 8pt; letter-spacing: 2pt; text-transform: uppercase; color: #00c9a7; font-weight: bold; margin: 18pt 0 4pt; }
+
+  /* FOOTER */
+  .footer { margin-top: 48pt; padding-top: 10pt; border-top: 1.5pt solid #0a3328; display: flex; justify-content: space-between; font-size: 8pt; color: #6b7280; }
+  .footer-brand { color: #0a3328; font-weight: bold; }
+</style></head>
+<body>
+
+<div class="cover">
+  <p class="cover-tag">AgentDev CO &nbsp;&#8250;&nbsp; Orquestador Ag&eacute;ntico IPS</p>
+  <p class="cover-title">SaludDev CO</p>
+  <p class="cover-role">${agentName} &mdash; ${agentRole}</p>
+</div>
+
+<div class="meta-bar">
+  <table><tr>
+    <td><strong>&#128197; Fecha:</strong> ${date}</td>
+    <td><strong>&#129302; Modelo:</strong> GPT-4o-mini</td>
+    <td><strong>&#127973; Sistema:</strong> IPS SaludDev CO v1.0</td>
+    <td><strong>&#128272; Agente:</strong> ${agentName}</td>
+  </tr></table>
+</div>
+
+${bodyHtml}
+
+<div class="footer">
+  <span><span class="footer-brand">SaludDev CO</span> &mdash; Sistema de Informaci&oacute;n IPS</span>
+  <span>Generado autom&aacute;ticamente con OpenAI GPT-4o-mini</span>
+  <span>${date}</span>
+</div>
+
+</body></html>`;
+  triggerDownload(new Blob(['﻿', doc],{type:'application/msword'}), `SaludDev_${agentName.replace(/\s+/g,'_')}.doc`);
+  toast('✅ Word descargado', true);
+}
+
+/* ── MARKDOWN → WORD HTML PARSER ── */
+function mdToWordHtml(md){
+  if(!md) return '';
+  const lines = md.split('\n');
+  let out = '', inUl = false, inOl = false, inCode = false, codeBuf = '', inTbl = false, tblRows = [];
+
+  const flush = ()=>{
+    if(inUl){ out+='</ul>'; inUl=false; }
+    if(inOl){ out+='</ol>'; inOl=false; }
+    if(inTbl){ out+=wdTable(tblRows); inTbl=false; tblRows=[]; }
+  };
+
+  for(let i=0;i<lines.length;i++){
+    const raw = lines[i];
+    const line = raw.trimEnd();
+
+    // Code fence
+    if(line.trim().startsWith('```')){
+      if(!inCode){ flush(); inCode=true; codeBuf=''; }
+      else{ out+=`<pre>${wdEsc(codeBuf)}</pre>`; inCode=false; codeBuf=''; }
+      continue;
+    }
+    if(inCode){ codeBuf+=(codeBuf?'\n':'')+raw; continue; }
+
+    // Table row
+    if(line.trim().startsWith('|')){
+      if(inUl){out+='</ul>';inUl=false;} if(inOl){out+='</ol>';inOl=false;}
+      inTbl=true;
+      if(!line.includes('---')){
+        const cells = line.split('|').slice(1,-1).map(c=>c.trim());
+        tblRows.push(cells);
+      }
+      continue;
+    } else if(inTbl){ out+=wdTable(tblRows); inTbl=false; tblRows=[]; }
+
+    // Headings
+    const m1=line.match(/^# (.+)/), m2=line.match(/^## (.+)/), m3=line.match(/^### (.+)/), m4=line.match(/^#### (.+)/);
+    if(m1||m2||m3||m4){ flush(); out+=m1?`<h1>${wdInline(m1[1])}</h1>`:m2?`<h2>${wdInline(m2[1])}</h2>`:m3?`<h3>${wdInline(m3[1])}</h3>`:`<h4>${wdInline(m4[1])}</h4>`; continue; }
+
+    // HR
+    if(line.match(/^---+$/)){ flush(); out+='<hr/>'; continue; }
+
+    // Ordered list
+    const olm = line.match(/^(\d+)[.)]\s+(.+)/);
+    if(olm){ if(!inOl){if(inUl){out+='</ul>';inUl=false;} out+='<ol>';inOl=true;} out+=`<li>${wdInline(olm[2])}</li>`; continue; }
+
+    // Unordered list
+    const ulm = line.match(/^[-*•]\s+(.+)/);
+    if(ulm){ if(!inUl){if(inOl){out+='</ol>';inOl=false;} out+='<ul>';inUl=true;} out+=`<li>${wdInline(ulm[1])}</li>`; continue; }
+
+    // Empty line
+    if(line.trim()==='') { flush(); out+='<br/>'; continue; }
+
+    // Paragraph
+    flush();
+    out+=`<p>${wdInline(line)}</p>`;
+  }
+
+  flush();
+  if(inCode) out+=`<pre>${wdEsc(codeBuf)}</pre>`;
+  return out;
+}
+
+function wdTable(rows){
+  if(!rows.length) return '';
+  let h=`<table class="data">`;
+  rows.forEach((cells,ri)=>{
+    const cls = ri===0?'':ri%2===0?'alt':'';
+    h+=`<tr${cls?' class="'+cls+'"':''}>`;
+    cells.forEach(c=>{ h+=ri===0?`<th>${wdInline(c)}</th>`:`<td>${wdInline(c)}</td>`; });
+    h+='</tr>';
+  });
+  return h+'</table>';
+}
+
+function wdInline(t){
+  return wdEsc(t)
+    .replace(/\*\*\*(.+?)\*\*\*/g,'<strong><em>$1</em></strong>')
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g,'<em>$1</em>')
+    .replace(/`(.+?)`/g,'<code>$1</code>');
+}
+
+function wdEsc(t){
+  return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function downloadSQL(){
+  const sql = results['database']||'';
+  const date = new Date().toLocaleDateString('es-CO');
+  const header = `-- ============================================================\n-- SaludDev CO · Sistema de Información IPS\n-- Base de datos SQLite · Generado: ${date}\n-- Orquestador Agéntico · Modelo: GPT-4o-mini\n-- ============================================================\n\n`;
+  triggerDownload(new Blob([header+sql],{type:'text/plain;charset=utf-8'}), 'SaludDev_BaseDatos.sql');
+  toast('✅ SQL descargado', true);
+}
+
+function downloadExcel(){
+  if(!DB){toast('Base de datos no inicializada');return;}
+  const wb = XLSX.utils.book_new();
+  [['pacientes','Pacientes'],['medicos','Médicos'],['citas','Citas'],['facturas','Facturación']].forEach(([t,label])=>{
+    const rows = dbQuery('SELECT * FROM '+t);
+    const ws = XLSX.utils.json_to_sheet(rows.length?rows:[{}]);
+    const range = XLSX.utils.decode_range(ws['!ref']||'A1');
+    for(let C=range.s.c;C<=range.e.c;C++){
+      const cell = ws[XLSX.utils.encode_cell({r:0,c:C})];
+      if(cell) cell.s = {font:{bold:true},fill:{fgColor:{rgb:'0D4A3A'}}};
+    }
+    XLSX.utils.book_append_sheet(wb, ws, label);
+  });
+  XLSX.writeFile(wb,'SaludDev_BaseDatos.xlsx');
+  toast('✅ Excel descargado', true);
+}
+
+function triggerDownload(blob, filename){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href=url; a.download=filename;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
+}
+
+function backendTechs(){
+  return [
+    {icon:'🐍', name:'Python 3', desc:'Servidor proxy HTTP', ver:'stdlib'},
+    {icon:'🌐', name:'http.server', desc:'Sin dependencias externas', ver:'nativo'},
+    {icon:'🤖', name:'OpenAI API', desc:'GPT-4o-mini · REST/JSON', ver:'v1'},
+    {icon:'🗄️', name:'SQLite', desc:'Motor base de datos embebido', ver:'WASM'},
+    {icon:'🔐', name:'Bearer Auth', desc:'Autenticación por API Key', ver:'header'},
+    {icon:'📡', name:'CORS', desc:'Cross-Origin Resource Sharing', ver:'*'},
+  ];
+}
+
+function frontendTechs(){
+  return [
+    {icon:'🌐', name:'HTML5', desc:'Estructura semántica web', ver:'ES2022'},
+    {icon:'🎨', name:'CSS3', desc:'Variables · Grid · Flexbox', ver:'custom'},
+    {icon:'⚡', name:'Vanilla JS', desc:'Sin frameworks externos', ver:'ES2022'},
+    {icon:'🗃️', name:'SQL.js', desc:'SQLite en WebAssembly', ver:'v1.10.2'},
+    {icon:'🔤', name:'Google Fonts', desc:'Syne · JetBrains Mono · DM Sans', ver:'CDN'},
+    {icon:'📱', name:'SPA', desc:'Single Page Application', ver:'CSR'},
+  ];
+}
+
+function buildTechStack(label, techs){
+  return `<div class="tech-stack-wrap">
+    <div class="tech-stack-title">STACK TECNOLÓGICO &mdash; ${label}</div>
+    <div class="tech-grid">${techs.map(t=>`
+      <div class="tech-item">
+        <span class="tech-icon">${t.icon}</span>
+        <span class="tech-name">${t.name}</span>
+        <span class="tech-desc">${t.desc}</span>
+        <span class="tech-version">${t.ver}</span>
+      </div>`).join('')}
+    </div>
+  </div>`;
 }
 </script>
 </body>
